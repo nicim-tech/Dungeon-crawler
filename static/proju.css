@@ -30,12 +30,12 @@ html, body {
     padding: 14px 40px;
     font-size: 1.4rem;
     cursor: pointer;
-    background: #c9892b;
+    background: #fcc7e6;
     color: #1a1208;
     border: none;
     border-radius: 6px;
 }
 
 #start-btn:hover {
-    background: #e0a040;
+    background: #a38eff;
 }

@@ -2,12 +2,21 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+const startScreen = document.getElementById("start-screen");
+const gameScreen = document.getElementById("game-screen");
+const endScreen = document.getElementById("end-screen");
+
 const bossHpBar = document.getElementById("boss-hp-bar");
 const bossHpFill = document.getElementById("boss-hp-fill");
 const playerHpFill = document.getElementById("hp-fill");
 const playerHpText = document.getElementById("hp-text");
 const inventoryP = document.getElementById("inventory");
 const messageP = document.getElementById("message");
+
+const startBtn = document.getElementById("start-btn");
+const loadBtn = document.getElementById("load-btn");
+const restartBtn = document.getElementById("restart-btn");
+const startMsg = document.getElementById("start-msg");
 
 //--item definitions--
 const ITEMS = {
@@ -218,15 +227,6 @@ async function api(url, method = "POST", body = null) {
     return res.json();
 }
 
-
-const startScreen = document.getElementById("start-screen");
-const gameScreen = document.getElementById("game-screen");
-const endScreen = document.getElementById("end-screen");
-const startBtn = document.getElementById("start-btn");
-const loadBtn = document.getElementById("load-btn");
-const restartBtn = document.getElementById("restart-btn");
-const startMsg = document.getElementById("start-msg");
-
 function showScreen(screen) {
     for (const s of [startScreen, gameScreen, endScreen]) s.hidden = true;
     screen.hidden = false;
@@ -241,15 +241,6 @@ function showGame(data) {
         showScreen(endScreen);
     }
 }
-async function saveGame() {
-    try {
-        await api("/api/save", "POST", gameState);
-        messageP.textContent = "Game saved!";
-    } catch (err) {
-        messageP.textContent = "Save failed: " + err.message;
-    }
-}
-saveBtn.onclick = saveGame;
 
 //--buttons--
 startBtn.onclick = async () => {
@@ -263,7 +254,7 @@ loadBtn.onclick = async () => {
 restartBtn.onclick = async () => {
     try { showGame (await api("/api/reset", "POST")); }
     catch (err) { console.error(err); }
-}
+};
 (async () => {
     try {
         const { exists } = await api("/api/has_save", "GET");
