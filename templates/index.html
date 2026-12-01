@@ -20,18 +20,21 @@
 
     <!-- Game screen -->
 <section id="game-screen" hidden>
-    <div id="stats">
-        <p>HP: <span id="hp-text">100</span></p>
-        <div id="hp-bar"><div id="hp-fill"></div></div>
-        <p>Shield: <span id="shield">0</span></p>
-        <p>Floor: <span id="floor">1</span></p>
-    </div>
 
-    <div id="boss-hp-bar" hidden>
-        <div id="boss-hp-fill"></div>
-    </div>
+    <div id="room">
+        <canvas id="game" width="800" height="450"></canvas>
 
-    <canvas id="game" width="800" height="450"></canvas>
+        <div id="stats">
+            <p>HP: <span id="hp-text">100</span></p>
+            <div id="hp-bar"><div id="hp-fill"></div></div>
+            <p>Shield: <span id="shield">0</span></p>
+            <p>Floor: <span id="floor">1</span></p>
+        </div>
+
+        <div id="boss-hp-bar" hidden>
+            <div id="boss-hp-fill"></div>
+        </div>
+    </div>    
 
     <p id="inventory">Inventory: empty</p>
     <p id="message"></p>

@@ -39,3 +39,31 @@ html, body {
 #start-btn:hover {
     background: #78071d;
 }
+
+#room {
+  position: relative;
+  width: 800px;         
+}
+
+#game {
+  display: block;
+}
+
+#stats {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  color: white;
+  text-shadow: 1px 1px 2px black;
+}
+
+#stats p {
+  margin: 3px 0;
+}
+
+#boss-hp-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
