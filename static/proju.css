@@ -8,7 +8,7 @@ html, body {
 }
 
 #hp-bar, #boss-hp-bar { width: 300px; height: 16px; background: #444; }
-#hp-fill { height: 100%; width: 100%; background: rgb(238, 168, 238); }
+#hp-fill { height: 100%; width: 100%; background: rgb(168, 238, 176); }
 #boss-hp-fill { height: 100%; width: 100%; background: #c44; }
 
 #start-screen {
@@ -30,12 +30,12 @@ html, body {
     padding: 14px 40px;
     font-size: 1.4rem;
     cursor: pointer;
-    background: #fcc7e6;
+    background: #dc50a2;
     color: #1a1208;
     border: none;
     border-radius: 6px;
 }
 
 #start-btn:hover {
-    background: #a38eff;
+    background: #78071d;
 }
