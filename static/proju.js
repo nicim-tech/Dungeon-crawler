@@ -383,3 +383,23 @@ async function loadGame() {
 function loop() { update(); draw(); requestAnimationFrame(loop); }
 loadGame().then(loop);
 >>>>>>> main
+
+//--settings--
+const settingsBtn = document.getElementById("settings-btn");
+const settingsMenu = document.getElementById("settings-menu");
+
+settingsBtn.addEventListener("click", () => {
+    if (settingsMenu.style.display === "block") {
+        settingsMenu.style.display = "none";
+    } else {
+        settingsMenu.style.display = "block";
+    }
+});
+
+document.getElementById("save-settings-btn").addEventListener("click", () => {
+    alert("Game saved!");
+});
+
+document.getElementById("quit-btn").addEventListener("click", () => {
+    location.reload();
+});

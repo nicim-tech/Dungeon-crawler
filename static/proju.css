@@ -39,3 +39,57 @@ html, body {
 #start-btn:hover {
     background: #a38eff;
 }
+
+#settings-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    font-size: 28px;
+    cursor: pointer;
+    background: #474747;
+    border: none;
+    border-radius: 6px;
+    width: 50px;
+    height: 50px;
+}
+#settings-btn:hover {
+    background: #65636d;
+}
+#settings-menu {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    width: 300px;
+    padding: 20px;
+    background: #474747;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    display: none;
+}
+#settings-menu h2 {
+    margin-top: 0;
+    text-align: center;
+}
+.setting {
+    margin-bottom: 15px;
+}
+#volume-slider {
+    width: 100%;
+}
+#settings-menu-btns {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+#save-btn {
+    background: #546754;
+    color: white;
+}
+#quit-btn {
+    background: rgb(61, 56, 56);
+    color: white;
+}
