@@ -1,20 +1,3 @@
-HEAD
-const Music = Audio("")
-Music.loop = true
-Music.volume = 0.5
-Music.play ()
-
-const MuteBtn = Document.getElementById("mute-btn")
-
-MuteBtn.AddEventListener("Click", () => {
-    MusicMuted = !MusicMuted;
-
-    if (MusicMuted) {
-        MuteBtn.textContent = "🔇";
-    } else {
-        MuteBtn.textContent = "🔊";
-    }
-});
 //--connecting to html--
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -376,12 +359,6 @@ async function loadGame() {
   } catch { state = newState(); }
   enterRoom(state.room, null);
 }
-
-
-// ---------- LOOP ----------
-function loop() { update(); draw(); requestAnimationFrame(loop); }
-loadGame().then(loop);
-
 
 //--settings--
 const settingsBtn = document.getElementById("settings-btn");
