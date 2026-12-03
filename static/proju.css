@@ -35,6 +35,15 @@ html, body {
     background-repeat: no-repeat;
 }
 
+#chest-room {
+    min-height: 100vh;
+    background-image: url('/static/images/arkkuhuone2.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;  
+}
+
+
 #start-btn {
     padding: 14px 40px;
     font-size: 1.4rem;

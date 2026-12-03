@@ -24,7 +24,7 @@ const chestCtx = chestCanvas.getContext("2d");
 const chestImage = new Image();
 
 //--funktio arkkuhuone1
-chestImage.src = "/static/images/arkkuhuone1.png";
+chestImage.src = "/static/images/arkkuhuone2.png";
 function showChestRoom() {
     document.getElementById("room").hidden = true;
     chestRoom.hidden = false;
