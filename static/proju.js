@@ -18,6 +18,10 @@ const loadBtn = document.getElementById("load-btn");
 const restartBtn = document.getElementById("restart-btn");
 const startMsg = document.getElementById("start-msg");
 
+const chestRoom = document.getElementById("chest-room");
+const chestCanvas = document.getElementById("chestroom")
+const chestCtx = chestCanvas.getContext("2d");
+
 //--item definitions--
 const ITEMS = {
     sword: {name: "Sword"},
