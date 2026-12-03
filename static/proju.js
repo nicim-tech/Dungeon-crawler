@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+HEAD
 const Music = Audio("")
 Music.loop = true
 Music.volume = 0.5
@@ -6,7 +6,7 @@ Music.play ()
 
 const MuteBtn = Document.getElementById("mute-btn")
 
-MuteBtn.AddEventListener("Click", () =>{
+MuteBtn.AddEventListener("Click", () => {
     MusicMuted = !MusicMuted;
 
     if (MusicMuted) {
@@ -15,7 +15,6 @@ MuteBtn.AddEventListener("Click", () =>{
         MuteBtn.textContent = "🔊";
     }
 });
-=======
 //--connecting to html--
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -382,7 +381,7 @@ async function loadGame() {
 // ---------- LOOP ----------
 function loop() { update(); draw(); requestAnimationFrame(loop); }
 loadGame().then(loop);
->>>>>>> main
+
 
 //--settings--
 const settingsBtn = document.getElementById("settings-btn");

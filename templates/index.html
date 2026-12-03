@@ -7,47 +7,58 @@
     <link rel="stylesheet" href="/static/proju.css">
 </head>
 <body>
-    <main>
-    <!-- Start screen -->
-    <section id="start-screen">
+    <header>
         <h1>Dungeon crawler</h1>
-        <h2>Enter Catacombs</h2>
-        <p>Choose right doors and fight monsters</p>
-        <button id="start-btn">Start a new game</button>
-        <button id="load-btn" disabled>Continue saved game</button>
-        <p id="start-msg"></p>
-    </section>
+    </header>
+    <main>
+        <!-- Start screen -->
+        <section id="start-screen">
+            <button id="start-btn">Start game</button>
+            <button id="load-btn">Continue saved game</button>
+        </section>
 
-    <!-- Game screen -->
-<section id="game-screen" hidden>
-    <div id="stats">
-        <p>HP: <span id="hp-text">100</span></p>
-        <div id="hp-bar"><div id="hp-fill"></div></div>
-        <p>Shield: <span id="shield">0</span></p>
-        <p>Floor: <span id="floor">1</span></p>
-    </div>
+        <!-- Settings -->
+        <button id="settings-btn">⚙️</button>
 
-    <div id="boss-hp-bar" hidden>
-        <div id="boss-hp-fill"></div>
-    </div>
+        <div id="settingsMenu" class="settings-menu">
+            <h2>Settings</h2>
 
-    <canvas id="game" width="800" height="450"></canvas>
+            <div class ="setting">
+                <label for="musicVolume">Music Volume</label>
+                <input type="range" id="musicVolume"
+                    min="0"
+                    max="100"
+                    value="40">
+                <button id="closeSettings">Continue</button>
+            </div>
 
-    <p id="inventory">Inventory: empty</p>
-    <p id="message"></p>
+            <button id="save-btn">Save game</button>
+            <button id="quit-btn">Quit game</button>
+            <button id="close-menu-btn">✖</button>
+        </div>
 
-    <div id="log"></div>
-    <div id="doors">
-        <button id="door-left">Left door</button>
-        <button id="door-right">Right door</button>
-    </div>
-    <button id="save-btn">Save game</button>
-    <button id="quit-btn">Quit</button>
-</section>
+        <!-- Mute button -->
+        <button id="mute-btn">🔊</button>
+
+        <!-- Game screen -->
+        <section id="game" hidden>
+            <div id="stats">
+                <p>HP: <span id="hp">100</span></p>
+                <p>Shield: <span id="shield">0</span></p>
+                <p>Floor: <span id="floor">1</span></p>
+            </div>
+            <div id="log"></div>
+            <div id="doors">
+                <button id="door-left">Left door</button>
+                <button id="door-right">Right door</button>
+            </div>
+            <button id="save-btn">Save game</button>
+        </section>
+
         <!-- End screen -->
         <section id="end-screen" hidden>
-            <h2 id="end-title">You beat the game!</h2>
-            <button id="restart-btn">Restart</button>
+            <h2>You beat the game!</h2>
+            <button id="restart-btn">Play again</button>
         </section>
     </main>
     <script src="/static/proju.js"></script>

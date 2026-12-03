@@ -69,7 +69,6 @@ html, body {
     background: #474747;
     border-radius: 12px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-    display: none;
 }
 #settings-menu h2 {
     margin-top: 0;
