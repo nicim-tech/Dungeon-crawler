@@ -30,7 +30,10 @@ function showChestRoom() {
     chestRoom.hidden = false;
     chestCtx.drawImage(chestImage, 0, 0, chestCanvas.width, chestCanvas.height );
 }
-
+function hideChestRoom() {
+    chestRoom.hidden = true;
+    document.getElementById("room").hidden = false;
+}
 //--item definitions--
 const ITEMS = {
     sword: {name: "Sword"},
@@ -291,6 +294,7 @@ console.log("quitBtn is:", quitBtn);
 
 quitBtn.onclick = async () => {
     console.log("quit clicked");
+    hideChestRoom();
     showScreen(startScreen);
     startMsg.textContent = "";
     try {
