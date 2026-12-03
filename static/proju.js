@@ -18,6 +18,22 @@ const loadBtn = document.getElementById("load-btn");
 const restartBtn = document.getElementById("restart-btn");
 const startMsg = document.getElementById("start-msg");
 
+const chestRoom = document.getElementById("chest-room");
+const chestCanvas = document.getElementById("chestroom");
+const chestCtx = chestCanvas.getContext("2d");
+const chestImage = new Image();
+
+//--funktio arkkuhuone2
+chestImage.src = "/static/images/arkkuhuone2.png";
+function showChestRoom() {
+    document.getElementById("room").hidden = true;
+    chestRoom.hidden = false;
+    chestCtx.drawImage(chestImage, 0, 0, chestCanvas.width, chestCanvas.height );
+}
+function hideChestRoom() {
+    chestRoom.hidden = true;
+    document.getElementById("room").hidden = false;
+}
 //--item definitions--
 const ITEMS = {
     sword: {name: "Sword"},
@@ -278,6 +294,7 @@ console.log("quitBtn is:", quitBtn);
 
 quitBtn.onclick = async () => {
     console.log("quit clicked");
+    hideChestRoom();
     showScreen(startScreen);
     startMsg.textContent = "";
     try {

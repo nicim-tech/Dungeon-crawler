@@ -11,50 +11,54 @@
         <h1>Dungeon crawler</h1>
     </header>
     <main>
-        <!-- Start screen -->
-        <section id="start-screen">
-            <button id="start-btn">Start game</button>
-            <button id="load-btn">Continue saved game</button>
-        </section>
+    <!-- Start screen -->
+    <section id="start-screen">
+        <h1>Dungeon crawler</h1>
+        <h2>Enter Catacombs</h2>
+        <p>Choose right doors and fight monsters</p>
+        <button id="start-btn">Start a new game</button>
+        <button id="load-btn" disabled>Continue saved game</button>
+        <p id="start-msg"></p>
+    </section>
 
-        <!-- Settings -->
-        <button id="settings-btn">⚙️</button>
+    <!-- Game screen -->
+<section id="game-screen" hidden>
 
-        <div id="settingsMenu" class="settings-menu">
-            <h2>Settings</h2>
+    <div id="room">
+        <canvas id="game" width="800" height="450"></canvas>
 
-            <div class ="setting">
-                <label for="musicVolume">Music Volume</label>
-                <input type="range" id="musicVolume"
-                    min="0"
-                    max="100"
-                    value="40">
-                <button id="closeSettings">Continue</button>
-            </div>
-
-            <button id="save-btn">Save game</button>
-            <button id="quit-btn">Quit game</button>
-            <button id="close-menu-btn">✖</button>
+        <div id="stats">
+            <p>HP: <span id="hp-text">100</span></p>
+            <div id="hp-bar"><div id="hp-fill"></div></div>
+            <p>Shield: <span id="shield">15</span></p>
+            <div id="shield-bar"><div id="shield-fill"></div></div>
+            <p>Floor: <span id="floor">1</span></p>
         </div>
 
-        <!-- Mute button -->
-        <button id="mute-btn">🔊</button>
+        <div id="boss-hp-bar" hidden>
+            <div id="boss-hp-fill"></div>
+        </div>
+    </div>  
+      
+    <div id="chest-room">
+        <canvas id="chestroom" width="800" height="450"></canvas>
+    </div>
 
-        <!-- Game screen -->
-        <section id="game" hidden>
-            <div id="stats">
-                <p>HP: <span id="hp">100</span></p>
-                <p>Shield: <span id="shield">0</span></p>
-                <p>Floor: <span id="floor">1</span></p>
-            </div>
-            <div id="log"></div>
-            <div id="doors">
-                <button id="door-left">Left door</button>
-                <button id="door-right">Right door</button>
-            </div>
-            <button id="save-btn">Save game</button>
-        </section>
+    <p id="inventory" hidden>Inventory: empty</p>
+    <div id="inventory-slots">
+        <div class="slot"></div>
+        <div class="slot"></div>
+        <div class="slot"></div>
+    </div>    
 
+    <div id="log"></div>
+    <div id="doors">
+        <button id="door-left">Left door</button>
+        <button id="door-right">Right door</button>
+    </div>
+    <button id="save-btn">Save game</button>
+    <button id="quit-btn">Quit</button>
+</section>
         <!-- End screen -->
         <section id="end-screen" hidden>
             <h2>You beat the game!</h2>
