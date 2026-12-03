@@ -1,6 +1,5 @@
 html, body {
     margin: 0;
-    min-height: 100%;
 }
 
 [hidden] {
@@ -8,7 +7,8 @@ html, body {
 }
 
 #hp-bar, #boss-hp-bar { width: 300px; height: 16px; background: #444; }
-#hp-fill { height: 100%; width: 100%; background: rgb(238, 168, 238); }
+#hp-fill { height: 100%; width: 100%; border: 2px solid black; background: rgb(168, 238, 176); }
+#shield-bar {width: 300px; height: 16px; border: 2px solid black; background: #bdbdbd;}
 #boss-hp-fill { height: 100%; width: 100%; background: #c44; }
 
 #start-screen {
@@ -16,6 +16,8 @@ html, body {
     background-image: url('/static/images/start.jpg');
     background-size: cover;
     background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -25,17 +27,105 @@ html, body {
     color: white;
     text-shadow: 0 2px 6px black;
 }
+#game-screen {
+    min-height: 100vh;
+    background-image: url('/static/images/peli.1.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#game-screen {
+    isolation: isolate;
+}
+
+#chest-room {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+}
+
+#chestroom {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 
 #start-btn {
     padding: 14px 40px;
     font-size: 1.4rem;
     cursor: pointer;
-    background: #fcc7e6;
+    background: #dc50a2;
     color: #1a1208;
     border: none;
     border-radius: 6px;
 }
 
 #start-btn:hover {
-    background: #a38eff;
+    background: #78071d;
+}
+
+#room {
+  position: relative;
+  width: 100%;         
+}
+
+#game {
+  width: 100%;
+  height: 120vh;
+  object-fit: cover;
+  display: block;
+}
+
+#stats {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  bottom: auto;
+  text-align: left;
+  color: white;
+  text-shadow: 1px 1px 2px black;
+}
+
+#stats p {
+  margin: 3px 0;
+}
+
+#boss-hp-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#inventory-slots {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: max-content;
+  margin: 0;
+}
+.slot {
+  width: 70px;
+  height: 70px;
+  border: 3px solid rgb(92, 1, 1);
+  background: rgba(79, 17, 17, 0.57);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  flex: 0 0 70px;
+  justify-content: center;
+  font-size: 2rem;
+  color: white;
+}
+#game-screen button {
+  position: relative;
 }
