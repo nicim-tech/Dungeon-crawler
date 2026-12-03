@@ -12,7 +12,6 @@ const playerHpFill = document.getElementById("hp-fill");
 const playerHpText = document.getElementById("hp-text");
 const inventoryP = document.getElementById("inventory");
 const messageP = document.getElementById("message");
-
 const startBtn = document.getElementById("start-btn");
 const loadBtn = document.getElementById("load-btn");
 const restartBtn = document.getElementById("restart-btn");
@@ -186,7 +185,6 @@ function update() {
 }
 
 //--draw
-// ---------- DRAW ----------
 function draw() {
   const room = ROOMS[state.room];
   ctx.fillStyle = "#1a1a1f"; ctx.fillRect(0, 0, canvas.width, canvas.height);
