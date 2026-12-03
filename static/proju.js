@@ -21,6 +21,15 @@ const startMsg = document.getElementById("start-msg");
 const chestRoom = document.getElementById("chest-room");
 const chestCanvas = document.getElementById("chestroom")
 const chestCtx = chestCanvas.getContext("2d");
+const chestImage = new Image();
+
+//--funktio arkkuhuone1
+chestImage.src = "/static/images/arkkuhuone1.png";
+function showChestRoom() {
+    document.getElementById("room").hidden = true;
+    chestRoom.hidden = false;
+    chestCtx.drawImage(chestImage, 0, 0, chestCanvas.width, chestCanvas.height );
+}
 
 //--item definitions--
 const ITEMS = {
