@@ -19,11 +19,11 @@ const restartBtn = document.getElementById("restart-btn");
 const startMsg = document.getElementById("start-msg");
 
 const chestRoom = document.getElementById("chest-room");
-const chestCanvas = document.getElementById("chestroom")
+const chestCanvas = document.getElementById("chestroom");
 const chestCtx = chestCanvas.getContext("2d");
 const chestImage = new Image();
 
-//--funktio arkkuhuone1
+//--funktio arkkuhuone2
 chestImage.src = "/static/images/arkkuhuone2.png";
 function showChestRoom() {
     document.getElementById("room").hidden = true;
