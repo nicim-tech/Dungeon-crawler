@@ -1,11 +1,15 @@
+const DEBUG = false;
+
 //--connecting to html--
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+//--screens--
 const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
 const endScreen = document.getElementById("end-screen");
 
+//--player--
 const bossHpBar = document.getElementById("boss-hp-bar");
 const bossHpFill = document.getElementById("boss-hp-fill");
 const playerHpFill = document.getElementById("hp-fill");
@@ -17,6 +21,7 @@ const loadBtn = document.getElementById("load-btn");
 const restartBtn = document.getElementById("restart-btn");
 const startMsg = document.getElementById("start-msg");
 
+//--chest--
 const chestRoom = document.getElementById("chest-room");
 const chestCanvas = document.getElementById("chestroom");
 const chestCtx = chestCanvas.getContext("2d");
@@ -85,24 +90,38 @@ function newState() {
     };
 }
 
-let state = newState();
+let gameState = null;
 let boss = null;
 let hitCooldown = 0;
+let dying = false;
+let pendingItem = null;
 const keys = {};
 
+// --character--
+const player = {x:40, y:330, w:40, h:70, speed:4};
+const Walk_Top = 220;
+
+//--character movement--
+    let dx = 0;
+    if (keys["arrowup"] || keys["w"]) player.y -=player.speed;
+    if (keys["arrowdown"] || keys["s"]) player.y +=player.speed;
+    if (keys["arrowleft"] || keys["a"]) player.x -=player.speed;
+    if (keys["arrowright"] || keys["d"]) player.x +=player.speed;
 //--keyboard input--
 window.addEventListener("keydown", e => {
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", ""].includes(e.key)) e.preventDefault();
-
-    keys[e.key] = true;
-
-    if (e.key === "e") interact();
-    if (e.key === " ") attack();
-    if (e.key === "1") useItem("potion");
-    if (e.key === "2") useItem("cupcake");
-    if (e.key === "k") saveGame();
+    if (!gameState || gameScreen.hidden) return;
+    const k = e.key.toLowerCase();
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "e"].includes(k)) e.preventDefault();
+    keys[k] = true;
+    if (e.repeat) return;
+    if (k === "e") {if (inChestRoom) takeChestItem(); else openDoor(); }
+    if (k === "i") interact();
+    if (k === " ") attack();
+    if (k === "1") useItem("potion");
+    if (k === "2") useItem("cupcake");
+    if (k === "k") saveGame();
 })
-window.addEventListener("keyup", e => {keys[e.key] = false; });
+window.addEventListener("keyup", e => {keys[e.key.toLocaleLowerCase] = false; });
 
 //--helpers--
 function overlap(a, b) {
@@ -158,13 +177,7 @@ async function die() {
 }
 // --update--
 function update() {
-  const p = state.player, speed = 3.5;
-  if (keys["ArrowLeft"]  || keys["a"]) p.x -= speed;
-  if (keys["ArrowRight"] || keys["d"]) p.x += speed;
-  if (keys["ArrowUp"]    || keys["w"]) p.y -= speed;
-  if (keys["ArrowDown"]  || keys["ArrowDown"] && false) p.y += speed;
-  p.x = Math.max(0, Math.min(canvas.width - 30, p.x));
-  p.y = Math.max(0, Math.min(canvas.height - 30, p.y));
+    if (!gameState || gameScreen.hidden || dying || inChestRoom) return;
 
   // doors
   for (const d of ROOMS[state.room].doors) {
