@@ -97,6 +97,9 @@ let dying = false;
 let pendingItem = null;
 const keys = {};
 
+
+//CHARACTER OVERALL
+
 // --character--
 const player = {x:40, y:330, w:40, h:70, speed:4};
 const Walk_Top = 220;
@@ -107,6 +110,14 @@ const Walk_Top = 220;
     if (keys["arrowdown"] || keys["s"]) player.y +=player.speed;
     if (keys["arrowleft"] || keys["a"]) player.x -=player.speed;
     if (keys["arrowright"] || keys["d"]) player.x +=player.speed;
+//--character on top of the picture-
+const ps = sprite("player.png");
+if (ps) ctx,drawImage(ps, player.x, player.y, player.w, player.h);
+
+if (DEBUG) {ctx.strokeStyle = "pink"; ctx.strokeRect(player.x, player.y, player.w, player.h);}
+ 
+//KEYBOARD OVERALL
+
 //--keyboard input--
 window.addEventListener("keydown", e => {
     if (!gameState || gameScreen.hidden) return;
@@ -269,50 +280,9 @@ function showGame(data) {
     }
 }
 
-//--buttons--
-startBtn.onclick = async () => {
-    try { showGame(await api("/api/reset", "POST")); }
-    catch (err) { startMsg.textContent = "Could not start: " + err.message; }
-};
-loadBtn.onclick = async () => {
-    try { showGame(await api("/api/state", "GET")); }
-    catch (err) { startMsg.textContent = "Could not load: " + err.message; }
-};
-restartBtn.onclick = async () => {
-    try { showGame (await api("/api/reset", "POST")); }
-    catch (err) { console.error(err); }
-};
-(async () => {
-    try {
-        const { exists } = await api("/api/has_save", "GET");
-        loadBtn.disabled = !exists;    
-    } catch (err) { console.error(err); }
-})();
 
-const saveBtn = document.getElementById("save-btn");
-saveBtn.onclick = async () => {
-    try {
-        await api("/api/save", "POST", gameState);
-        messageP.textContent = "Game saved!";
-    } catch (err) {
-        messageP.textContent = "Save failed: " + err.message;
-    }
-};
 
-//--quit button--
-const quitBtn = document.getElementById("quit-btn");
-console.log("quitBtn is:", quitBtn);
 
-quitBtn.onclick = async () => {
-    console.log("quit clicked");
-    hideChestRoom();
-    showScreen(startScreen);
-    startMsg.textContent = "";
-    try {
-        const { exists } = await api("/api/has_save", "GET");
-        loadBtn.disabled = !exists;
-    } catch (err) { console.error(err); }
-};
 
 //--background--
 
@@ -389,6 +359,54 @@ async function loadGame() {
 }
 
 
+//BUTTONS
+
+//--start button, loadbutton, restart button--
+startBtn.onclick = async () => {
+    try { showGame(await api("/api/reset", "POST")); }
+    catch (err) { startMsg.textContent = "Could not start: " + err.message; }
+};
+loadBtn.onclick = async () => {
+    try { showGame(await api("/api/state", "GET")); }
+    catch (err) { startMsg.textContent = "Could not load: " + err.message; }
+};
+restartBtn.onclick = async () => {
+    try { showGame (await api("/api/reset", "POST")); }
+    catch (err) { console.error(err); }
+};
+(async () => {
+    try {
+        const { exists } = await api("/api/has_save", "GET");
+        loadBtn.disabled = !exists;    
+    } catch (err) { console.error(err); }
+})();
+
+//--save button--
+const saveBtn = document.getElementById("save-btn");
+saveBtn.onclick = async () => {
+    try {
+        await api("/api/save", "POST", gameState);
+        messageP.textContent = "Game saved!";
+    } catch (err) {
+        messageP.textContent = "Save failed: " + err.message;
+    }
+};
+
+//--quit button--
+const quitBtn = document.getElementById("quit-btn");
+console.log("quitBtn is:", quitBtn);
+
+quitBtn.onclick = async () => {
+    console.log("quit clicked");
+    hideChestRoom();
+    showScreen(startScreen);
+    startMsg.textContent = "";
+    try {
+        const { exists } = await api("/api/has_save", "GET");
+        loadBtn.disabled = !exists;
+    } catch (err) { console.error(err); }
+};
+
 // ---------- LOOP ----------
 function loop() { update(); draw(); requestAnimationFrame(loop); }
-loadGame().then(loop);
+(loop);
