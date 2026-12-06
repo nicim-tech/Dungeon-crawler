@@ -21,22 +21,28 @@ const loadBtn = document.getElementById("load-btn");
 const restartBtn = document.getElementById("restart-btn");
 const startMsg = document.getElementById("start-msg");
 
-//--chest--
+//CHEST/CHESTROOMS
+//--chestroom--
 const chestRoom = document.getElementById("chest-room");
 const chestCanvas = document.getElementById("chestroom");
-const chestCtx = chestCanvas.getContext("2d");
+const chestCtx = chestCanvas.getContext("2d"); null;
 const chestImage = new Image();
+let inChestRoom = false;
 
-//--funktio arkkuhuone2
+//--roomimg
 chestImage.src = "/static/images/arkkuhuone2.png";
+chestImage.onload = () => {chestCtx.drawImage(chestImage, 0, 0, chestCanvas.width, chestCanvas.height);};
+
 function showChestRoom() {
     document.getElementById("room").hidden = true;
     chestRoom.hidden = false;
+    inChestRoom = true;
     chestCtx.drawImage(chestImage, 0, 0, chestCanvas.width, chestCanvas.height );
 }
 function hideChestRoom() {
     chestRoom.hidden = true;
     document.getElementById("room").hidden = false;
+    inChestRoom = false;
 }
 //--item definitions--
 const ITEMS = {
@@ -45,38 +51,6 @@ const ITEMS = {
     cupcake: {name: "cupcake", heal: 30}
 };
 
-//--rooms--
-const ROOMS = {
-    start: {
-        name: "entrance",
-        doors: [{x: 750, y: 210, w: 50, h: 80, to: "hall", spawn: {x:80, y:250
-    
-}}],
-        chests: [],
-        boss: null,
-    },
-    hall: {
-        name: "Halls",
-        doors: [
-            {x: 0, y: 210, w: 50, h: 80, to: "start", spawn: {x: 700, y: 250}
-        },
-            {x: 750, y: 210, w: 50, h: 80, to: "boss1", spawn: {x: 80, y: 250}
-        },
-            ],
-            chest: [
-                {id: "hall_1", x: 380, y: 100, item: "sword"},
-                {id: "hall_2", x: 380, y: 360, item: "potion"},
-            ],
-            boss: null,
-    },
-    boss1: {
-        name: "Boss Room 1",
-        doors: [],
-        chest: [],
-
-        boss: {id: "boss1", name: "Skeleton King", maxHp: 60, damage: 8, speed: 1.2},
-    },
-};
 
 //--game state(gets saved!)--
 function newState() {
