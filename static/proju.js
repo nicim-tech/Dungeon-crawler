@@ -20,6 +20,7 @@ const startBtn = document.getElementById("start-btn");
 const loadBtn = document.getElementById("load-btn");
 const restartBtn = document.getElementById("restart-btn");
 const startMsg = document.getElementById("start-msg");
+const floorText = document.getElementById("floor");
 
 //CHEST/CHESTROOMS
 //--chestroom--
@@ -31,13 +32,17 @@ let inChestRoom = false;
 
 //--roomimg
 chestImage.src = "/static/images/arkkuhuone2.png";
-chestImage.onload = () => {chestCtx.drawImage(chestImage, 0, 0, chestCanvas.width, chestCanvas.height);};
+chestImage.onload = () => drawChestRoom();
+
+function drawChestRoom() {
+    chestCtx.drawImage(chestImage, 0, 0, chestCanvas.width, chestCanvas.height);
+}
 
 function showChestRoom() {
     document.getElementById("room").hidden = true;
     chestRoom.hidden = false;
     inChestRoom = true;
-    chestCtx.drawImage(chestImage, 0, 0, chestCanvas.width, chestCanvas.height );
+    drawChestRoom();
 }
 function hideChestRoom() {
     chestRoom.hidden = true;
@@ -84,12 +89,7 @@ const Walk_Top = 220;
     if (keys["arrowdown"] || keys["s"]) player.y +=player.speed;
     if (keys["arrowleft"] || keys["a"]) player.x -=player.speed;
     if (keys["arrowright"] || keys["d"]) player.x +=player.speed;
-//--character on top of the picture-
-const ps = sprite("player.png");
-if (ps) ctx,drawImage(ps, player.x, player.y, player.w, player.h);
 
-if (DEBUG) {ctx.strokeStyle = "pink"; ctx.strokeRect(player.x, player.y, player.w, player.h);}
- 
 //KEYBOARD OVERALL
 
 //--keyboard input--
@@ -303,6 +303,7 @@ loop();
 //--doors--
 
 window.addEventListener("keydown", e => {
+    if (!gameState || gameState.hidden) return;
     if (e.repeat) return;
     const k = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
@@ -312,26 +313,7 @@ window.addEventListener("keydown", e => {
     if (k === "k") saveGame();
 });
 //--save/load(talk to flask)---
-async function saveGame() {
-  try {
-    await fetch("/api/save", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(state),
-    });
-    message = "Game saved!";
-  } catch { message = "Save failed."; }
-}
-
-async function loadGame() {
-  try {
-    const res = await fetch("/api/load");
-    const data = await res.json();
-    state = data.state || newState();
-  } catch { state = newState(); }
-  enterRoom(state.room, null);
-}
-
+function saveGame() { saveBtn.onclick(); }
 
 //BUTTONS
 
@@ -382,5 +364,3 @@ quitBtn.onclick = async () => {
 };
 
 // ---------- LOOP ----------
-function loop() { update(); draw(); requestAnimationFrame(loop); }
-(loop);
