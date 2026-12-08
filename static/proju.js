@@ -4,6 +4,12 @@ const DEBUG = true;
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+const W = 800, H = 450;   // game size used for positions
+canvas.width = W * 2;     // double resolution
+canvas.height = H * 2;
+ctx.setTransform(2, 0, 0, 2, 0, 0);
+ctx.imageSmoothingQuality = "high";
+
 //--screens--
 const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
