@@ -190,11 +190,6 @@ let toastTimer = 0;
 let found = { name: null, timer: 0 }; 
 const keys = {};
 
-// --character--
-const player = {x:40, y:330, w:90, h:160, speed: playerSpeed};
-const Walk_Top = 220;
-const door = { x: canvas.width * 0.44, y: 0, w: canvas.width * 0.18, h: canvas.height };
-
 function newDoorDistance() {
     return 2 + Math.floor(Math.random() * 3);
 }
@@ -806,15 +801,8 @@ if (volumeRange) {
     volumeRange.addEventListener("input", () => {
     music.volume = volumeRange.value / 100;
 });
-<<<<<<< HEAD
-
-//--entering rooms--
-
-function enterRoom(roomId) {
-    document.querySelectorAll(".room").forEach(room => { room.classList.remove("active"); });
-    document.getElementById(roomId).classList.add("active");
 }
-
+//--entering rooms--
 
 const leftDoor = document.getElementById("door-left");
 const rightDoor = document.getElementById("door-right");
@@ -873,11 +861,6 @@ document.getElementById("back-btn").addEventListener("click", () => {
    
     backBtn.style.display = "none";
 });
-
 // ---------- LOOP ----------
-=======
-}
-// ---------- LOOP ---------
 refreshLoadButton();
->>>>>>> ella-branch
 loop();
