@@ -334,6 +334,7 @@ volumeRange.addEventListener("input", () => {
 });
 
 //--entering rooms--
+
 const leftDoor = document.getElementById("door-left");
 const rightDoor = document.getElementById("door-right");
 
@@ -391,6 +392,5 @@ document.getElementById("back-btn").addEventListener("click", () => {
    
     backBtn.style.display = "none";
 });
-
 // ---------- LOOP ----------
 loop();
