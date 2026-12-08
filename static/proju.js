@@ -4,6 +4,15 @@ const DEBUG = true;
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+//--settings
+
+const saveSettingsBtn = document.getElementById("save-settings-btn");
+saveSettingsBtn.hidden = (screen !== gameScreen);
+saveSettingsBtn.addEventListener("click", () => {
+    if (!gameState) return;
+    saveGame();
+    settingsMenu.style.display = "none";
+});
 //--screens--
 const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
