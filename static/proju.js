@@ -1,4 +1,4 @@
-const DEBUG = true;
+const DEBUG = false;
 
 //--connecting to html--
 const canvas = document.getElementById("game");
@@ -50,14 +50,8 @@ music.volume = volumeRange.value / 100;
 //--chestroom--
 const chestRoom = document.getElementById("chest-room");
 const chestCanvas = document.getElementById("chestroom");
-<<<<<<< HEAD
-const chestCtx = chestCanvas.getContext("2d"); null;
-=======
 const chestCtx = chestCanvas.getContext("2d");
 const chestImage = new Image();
-let inChestRoom = false;
->>>>>>> origin/nici-branch
-
 let inChestRoom = false;
 let chestRoomFloor = 1;
 
@@ -119,9 +113,10 @@ function loadImg(name, file) {
     img.src = "/static/images/" + file;
     IMG[name] = img;
 }
-loadImg("hall", "peli.1.png");
-loadImg("door", "peli.2.png");
+loadImg("hall", "peli.2.png");    
+loadImg("door", "peli.1.png");    
 loadImg("player", "player.png");
+loadImg("boss", "boss1.png");
 
 function imgReady(img) {
     return img && img.complete && img.naturalWidth > 0;
@@ -134,35 +129,80 @@ const player = {x:40, y:330, w:90, h:160, speed:4};
 const Walk_Top = 220;
 const DOOR = { x: canvas.width * 0.44, y: 0, w: canvas.width * 0.18, h: canvas.height };
 
-<<<<<<< HEAD
+//--game state (comes from flask, gets saved)--
+let gameState = null;
+let pendingItem = null;
+const keys = {};
 
-//--floors
+//--floors (change these numbers to change the difficulty)--
 const MAX_FLOOR = 3;
-const DOORS_PER_FLOOR = 3;      // doors you walk through before the boss shows up
+const DOORS_PER_FLOOR = 3;      // doors before the boss shows up
 const LEVELS = {
     1: { bossHp: 60,  bossDamage: 8,  bossSpeed: 1.2, bossW: 150, bossH: 190 },
     2: { bossHp: 120, bossDamage: 12, bossSpeed: 1.6, bossW: 175, bossH: 220 },
     3: { bossHp: 200, bossDamage: 18, bossSpeed: 2.0, bossW: 200, bossH: 250 },
 };
 
-//--game state(gets saved!)--
-function newState() {
-    return {
-        room: "start",
-        player: {x: 100, y: 250, hp: 100, maxHp: 100},
-        inventory: [],
-        openedChests: [],
-        bossesDefeated: [],
+//--fight variables--
+let boss = null;
+let hitCooldown = 0;
+let attackCooldown = 0;
+let attackFlash = 0;
+let toast = "";
+let toastTimer = 0;
 
-    };
+function overlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
-=======
-//--game state (comes from flask, gets saved)--
->>>>>>> origin/nici-branch
-let gameState = null;
-let pendingItem = null;
-const keys = {};
+function say(text) {
+    messageP.textContent = text;
+    toast = text;
+    toastTimer = 180;
+}
+
+function bossNeeded() {
+    return gameState.doorsPassed >= DOORS_PER_FLOOR && !gameState.bossBeaten;
+}
+
+function drawPlayer(c) {
+    if (hitCooldown > 0 && Math.floor(hitCooldown / 6) % 2 === 0) return;   // blinks when hurt
+    if (imgReady(IMG.player)) {
+        c.drawImage(IMG.player, player.x, player.y, player.w, player.h);
+    } else {
+        c.fillStyle = "royalblue";
+        c.fillRect(player.x, player.y, player.w, player.h);
+    }
+}
+
+function drawToast(c, cv) {
+    if (toastTimer <= 0) return;
+    c.font = "20px sans-serif";
+    c.textAlign = "center";
+    const w = c.measureText(toast).width + 30;
+    c.fillStyle = "rgba(0, 0, 0, 0.65)";
+    c.fillRect(cv.width / 2 - w / 2, 45, w, 34);
+    c.fillStyle = "yellow";
+    c.fillText(toast, cv.width / 2, 68);
+    c.textAlign = "left";
+}
+
+function drawBoss() {
+    if (imgReady(IMG.boss)) {
+        ctx.drawImage(IMG.boss, boss.x, boss.y, boss.w, boss.h);
+    } else {
+        ctx.fillStyle = "crimson";
+        ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
+    }
+    const barW = 300;
+    const barX = (canvas.width - barW) / 2;
+    ctx.fillStyle = "#400";
+    ctx.fillRect(barX, 15, barW, 14);
+    ctx.fillStyle = "red";
+    ctx.fillRect(barX, 15, barW * Math.max(0, boss.hp) / boss.maxHp, 14);
+    ctx.strokeStyle = "white";
+    ctx.strokeRect(barX, 15, barW, 14);
+}
 
 //--doors--
 function newDoorDistance() {
@@ -173,21 +213,36 @@ function doorHere() {
     return gameState.steps >= gameState.doorAt;
 }
 
+function openChest(floorNumber) {
+    const found = pickChestLoot();
+    pendingItem = found.item;
+    chestRoomFloor = floorNumber;
+    showChestRoom();
+    say("You found a " + found.type.name + "! Press E to open it.");
+}
+
 function openDoor() {
-    if (!doorHere()) { messageP.textContent = "There is no door here."; return; }
+    if (!doorHere()) { say("There is no door here."); return; }
     const middle = player.x + player.w / 2;
-    if (middle < DOOR.x || middle > DOOR.x + DOOR.w) { messageP.textContent = "Walk up to the door first."; return; }
+    if (middle < DOOR.x || middle > DOOR.x + DOOR.w) { say("Walk up to the door first."); return; }
+    if (boss || bossNeeded()) { say("The boss blocks the door! Press SPACE to attack."); return; }
+
+    const clearedFloor = gameState.floor;
     gameState.steps = 0;
     gameState.doorAt = newDoorDistance();
-    gameState.floor++;
     player.x = 40; player.y = 330;
-    messageP.textContent = "You went through the door!";
-    if (Math.random() < 1 / 3) {
-        const found = pickChestLoot();
-        pendingItem = found.item;
-        showChestRoom();
-        messageP.textContent = "You found a " + found.type.name + "! Press E to open it.";
+
+    if (gameState.doorsPassed >= DOORS_PER_FLOOR) {
+        if (gameState.floor >= MAX_FLOOR) { showEnd("You beat the dungeon! You win!"); return; }
+        gameState.floor++;
+        gameState.doorsPassed = 0;
+        gameState.bossBeaten = false;
+        openChest(clearedFloor);
+        return;
     }
+    gameState.doorsPassed++;
+    if (Math.random() < 1 / 3) openChest(clearedFloor);
+    else say("You went through the door!");
 }
 
 function takeChestItem() {
@@ -197,6 +252,7 @@ function takeChestItem() {
         pendingItem = null;
     }
     hideChestRoom();
+    player.x = 40; player.y = 330;
 }
 
 //--helpers--
@@ -224,34 +280,7 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
-<<<<<<< HEAD
-//--messages (drawn on the canvas so you always see them)--
-let toast = "";
-let toastTimer = 0;
-let attackCooldown = 0;
-let attackFlash = 0;
-
-function say(text) {
-    messageP.textContent = text;
-    toast = text;
-    toastTimer = 180;      // about 3 seconds
-}
-
-function drawToast(c, cv) {
-    if (toastTimer <= 0) return;
-    c.font = "20px sans-serif";
-    c.textAlign = "center";
-    const w = c.measureText(toast).width + 30;
-    c.fillStyle = "rgba(0, 0, 0, 0.65)";
-    c.fillRect(cv.width / 2 - w / 2, 45, w, 34);
-    c.fillStyle = "yellow";
-    c.fillText(toast, cv.width / 2, 68);
-    c.textAlign = "left";
-}
-
-=======
 //--hud, update, draw--
->>>>>>> origin/nici-branch
 function updateHud() {
     const p = gameState.player;
     const hp = Math.max(0, p.hp);
@@ -303,7 +332,8 @@ function updateBoss() {
     if (Math.abs(playerMid - bossMid) > boss.speed) {
         boss.x += Math.sign(playerMid - bossMid) * boss.speed;
     }
-    boss.y = player.y + player.h - boss.h;     // boss stands on the same floor line as you
+
+    boss.y = Math.max(0, player.y + player.h - boss.h);
 
     if (hitCooldown === 0 && overlap(pb, bossBox())) {
         gameState.player.hp -= boss.damage;
@@ -364,37 +394,6 @@ function update() {
     updateBoss();
     updateHud();
 }
-<<<<<<< HEAD
-
-//--drawing--
-function drawPlayer(c) {
-    if (hitCooldown > 0 && Math.floor(hitCooldown / 6) % 2 === 0) return;   // blink when hurt
-    if (imgReady(CHEST_IMG.player)) {
-        c.drawImage(CHEST_IMG.player, player.x, player.y, player.w, player.h);
-    } else {
-        c.fillStyle = "royalblue";
-        c.fillRect(player.x, player.y, player.w, player.h);
-    }
-}
-
-function drawBoss() {
-    if (imgReady(IMG.boss)) {
-        ctx.drawImage(IMG.boss, boss.x, boss.y, boss.w, boss.h);
-    } else {
-        ctx.fillStyle = "crimson";
-        ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
-    }
-    const barW = 300;
-    const barX = (canvas.width - barW) / 2;
-    ctx.fillStyle = "#400";
-    ctx.fillRect(barX, 15, barW, 14);
-    ctx.fillStyle = "red";
-    ctx.fillRect(barX, 15, barW * Math.max(0, boss.hp) / boss.maxHp, 14);
-    ctx.strokeStyle = "white";
-    ctx.strokeRect(barX, 15, barW, 14);
-}
-=======
->>>>>>> origin/nici-branch
 
 function draw() {
     if (!gameState || gameScreen.hidden) return;
@@ -403,7 +402,6 @@ function draw() {
 
     const bg = doorHere() ? IMG.door : IMG.hall;
     if (imgReady(bg)) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
-<<<<<<< HEAD
 
     if (boss) drawBoss();
     drawPlayer(ctx);
@@ -412,13 +410,6 @@ function draw() {
         const a = attackBox();
         ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
         ctx.fillRect(a.x, a.y, a.w, a.h);
-=======
-    if (imgReady(IMG.player)) {
-        ctx.drawImage(IMG.player, player.x, player.y, player.w, player.h);
-    } else {
-        ctx.fillStyle = "royalblue";
-        ctx.fillRect(player.x, player.y, player.w, player.h);
->>>>>>> origin/nici-branch
     }
     if (DEBUG) {
         ctx.strokeStyle = "pink";
@@ -428,7 +419,7 @@ function draw() {
         if (doorHere()) { ctx.strokeStyle = "yellow"; ctx.strokeRect(DOOR.x, DOOR.y, DOOR.w, DOOR.h); }
     }
     drawToast(ctx, canvas);
-};
+}
 
 
 function loop() { update(); draw(); requestAnimationFrame(loop); }
@@ -462,113 +453,54 @@ function showScreen(screen) {
     quitBtn.hidden = (screen !== gameScreen);
 }
 
-function showGame(data) {
+function showGame(data, fresh) {
     gameState = data;
+    if (fresh) {
+        gameState.floor = 1;
+        gameState.steps = 0;
+        gameState.doorsPassed = 0;
+        gameState.bossBeaten = false;
+        gameState.inventory = [];
+        gameState.player = { hp: 100, maxHp: 100 };
+        gameState.status = "playing";
+    }
     gameState.steps = gameState.steps ?? 0;
     gameState.doorAt = gameState.doorAt ?? newDoorDistance();
     gameState.floor = Math.min(MAX_FLOOR, Math.max(1, gameState.floor ?? 1));
     gameState.doorsPassed = gameState.doorsPassed ?? 0;
     gameState.bossBeaten = gameState.bossBeaten ?? false;
-    gameState.player = gameState.player || { hp: 100, maxHp: 100 };
+    gameState.player = gameState.player || {};
+    gameState.player.maxHp = gameState.player.maxHp ?? 100;
+    gameState.player.hp = gameState.player.hp ?? gameState.player.maxHp;
     gameState.inventory = gameState.inventory || [];
     player.x = 40; player.y = 330;
     boss = null;
+    pendingItem = null;
     hitCooldown = 0;
     attackCooldown = 0;
+    toastTimer = 0;
     hideChestRoom();
-    if (data.status === undefined || data.status === "playing") {
+    if (gameState.status === undefined || gameState.status === "playing") {
         showScreen(gameScreen);
-        if (musicToggle.checked) music.play().catch(() => {});   // allowed because of the click
+        if (musicToggle.checked) music.play().catch(() => {});
     } else {
         showScreen(endScreen);
     }
 }
 
-<<<<<<< HEAD
-//--background--
-
-const IMG = {};
-function loadImg(name, file) {
-    const img = new Image();
-    img.src = "/static/images/" + file;
-    IMG[name] = img;
-}
-loadImg("door", "peli.1.png");
-loadImg("hall", "peli.2.png");
-loadImg("boss", "boss1.png");
-//-doors
-function doorHere() {
-    return gameState.steps >= gameState.doorAt;
-}
-
-function takeChestItem() {
-    if (pendingItem) {
-        gameState.inventory.push(pendingItem);
-        say("You found a " + ITEMS[pendingItem].name + "!");
-        pendingItem = null;
-    }
-    hideChestRoom();
-    player.x = 40;
-}
-
-function bossNeeded() {
-    return gameState.doorsPassed >= DOORS_PER_FLOOR && !gameState.bossBeaten;
-}
-
-function enterChestRoom(floorNumber) {
-    const found = pickChestLoot();
-    pendingItem = found.item;
-    chestRoomFloor = floorNumber;
-    showChestRoom();
-    say("You found a " + found.type.name + "! Press E to open it.");
-}
-
-function openDoor() {
-    if (!doorHere()) { say("There is no door here."); return; }
-    const middle = player.x + player.w / 2;
-    if (middle < DOOR.x || middle > DOOR.x + DOOR.w) { say("Walk up to the door first."); return; }
-    if (boss || bossNeeded()) { say("The boss blocks the door! Press SPACE to attack."); return; }
-
-    const clearedFloor = gameState.floor;
-    gameState.steps = 0;
-    gameState.doorAt = newDoorDistance();
-    player.x = 40;
-
-    if (gameState.doorsPassed >= DOORS_PER_FLOOR) {
-        // this was the boss door -> next floor
-        if (gameState.floor >= MAX_FLOOR) { showEnd("You beat the dungeon! You win!"); return; }
-        gameState.floor++;
-        gameState.doorsPassed = 0;
-        gameState.bossBeaten = false;
-        enterChestRoom(clearedFloor);      // reward chest
-        return;
-    }
-
-    gameState.doorsPassed++;
-    if (Math.random() < 1 / 3) enterChestRoom(clearedFloor);
-    else say("You went through the door!");
-}
-
-function loop() { update(); draw(); requestAnimationFrame(loop); }
-
-//--save/load(talk to flask)---
-function saveGame() { saveBtn.onclick(); }
-
-=======
->>>>>>> origin/nici-branch
 //BUTTONS
 
 //--start button, loadbutton, restart button--
 startBtn.onclick = async () => {
-    try { showGame(await api("/api/reset", "POST")); }
+    try { showGame(await api("/api/reset", "POST"), true); }
     catch (err) { startMsg.textContent = "Could not start: " + err.message; }
 };
 loadBtn.onclick = async () => {
-    try { showGame(await api("/api/state", "GET")); }
+    try { showGame(await api("/api/state", "GET"),); }
     catch (err) { startMsg.textContent = "Could not load: " + err.message; }
 };
 restartBtn.onclick = async () => {
-    try { showGame(await api("/api/reset", "POST")); }
+    try { showGame(await api("/api/reset", "POST"), true); }
     catch (err) { console.error(err); }
 };
 (async () => {
