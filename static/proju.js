@@ -115,7 +115,7 @@ function imgReady(img) {
 // --character--
 const player = {x:40, y:330, w:90, h:160, speed:4};
 const Walk_Top = 220;
-const DOOR = { x: canvas.width * 0.44, y: 0, w: canvas.width * 0.18, h: canvas.height };
+const DOOR = { x: W * 0.44, y: 0, w: W * 0.18, h: H };
 
 //--game state (comes from flask, gets saved)--
 let gameState = null;
@@ -211,8 +211,9 @@ function update() {
 function draw() {
     if (!gameState || gameScreen.hidden || inChestRoom) return;
     const bg = doorHere() ? IMG.door : IMG.hall;
-    if (imgReady(bg)) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
+    if (imgReady(bg)) ctx.drawImage(bg, 0, 0, W, H);
     if (imgReady(IMG.player)) {
+        player.w = player.h * IMG.player.naturalWidth / IMG.player.naturalHeight;
         ctx.drawImage(IMG.player, player.x, player.y, player.w, player.h);
     } else {
         ctx.fillStyle = "royalblue";
