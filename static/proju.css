@@ -52,7 +52,6 @@ html, body {
     object-fit: cover;
 }
 
-/* ---------- settings button + menu ---------- */
 #settings-btn {
     position: fixed;
     top: 15px;
@@ -74,7 +73,7 @@ html, body {
 }
 
 #settings-menu {
-    display: none;              /* your JS switches this to "block" */
+    display: none;            
     position: fixed;
     top: 68px;
     right: 15px;
@@ -96,7 +95,6 @@ html, body {
     padding: 8px 0;
 }
 
-/* ---------- toggle switch ---------- */
 .switch {
     position: relative;
     display: inline-block;
@@ -104,7 +102,7 @@ html, body {
     height: 26px;
 }
 .switch input {
-    opacity: 0;                 /* hide the real checkbox */
+    opacity: 0;              
     width: 0;
     height: 0;
 }
@@ -116,7 +114,7 @@ html, body {
     cursor: pointer;
     transition: background 0.25s;
 }
-.slider::before {               /* the round knob */
+.slider::before {               
     content: "";
     position: absolute;
     left: 3px;
@@ -138,7 +136,6 @@ html, body {
     outline-offset: 2px;
 }
 
-/* ---------- volume range slider ---------- */
 #volume-range {
     -webkit-appearance: none;
     appearance: none;
