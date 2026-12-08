@@ -8,9 +8,9 @@ Sovelluksen saat käynnistettyä
 
 Työnjako:
 Ella Wikman - JS(Pelin alusta, ?), CSS(Huoneet, käytävät, esineet)
-Sitana Silma - 
+Sitana Silma - (asetukset)
 Nici Makkonen - HTML, CSS(Aloitustausta, pelihahmo, HP), Python(Flask),
-Aleksandr - 
+Aleksandr - CSS(boss )
 
 Käytetyt teknologiat:
 - ?
