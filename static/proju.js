@@ -4,15 +4,6 @@ const DEBUG = true;
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
-//--settings
-
-const saveSettingsBtn = document.getElementById("save-settings-btn");
-saveSettingsBtn.hidden = (screen !== gameScreen);
-saveSettingsBtn.addEventListener("click", () => {
-    if (!gameState) return;
-    saveGame();
-    settingsMenu.style.display = "none";
-});
 //--screens--
 const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
@@ -327,6 +318,15 @@ quitBtn.onclick = async () => {
     } catch (err) { console.error(err); }
 };
 //--settings--
+//--settings
+
+const saveSettingsBtn = document.getElementById("save-settings-btn");
+saveSettingsBtn.hidden = (screen !== gameScreen);
+saveSettingsBtn.addEventListener("click", () => {
+    if (!gameState) return;
+    saveGame();
+    settingsMenu.style.display = "none";
+});
 const settingsBtn = document.getElementById("settings-btn");
 const settingsMenu = document.getElementById("settings-menu");
 
