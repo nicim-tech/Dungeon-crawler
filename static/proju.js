@@ -4,6 +4,12 @@ const DEBUG = false;
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+const W = 800, H = 450;   // game size used for positions
+canvas.width = W * 2;     // double resolution
+canvas.height = H * 2;
+ctx.setTransform(2, 0, 0, 2, 0, 0);
+ctx.imageSmoothingQuality = "high";
+
 //--screens--
 const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
@@ -161,6 +167,14 @@ function imgReady(img) {
     return img && img.complete && img.naturalWidth > 0;
 }
 
+//CHARACTER OVERALL
+
+// --character--
+const player = {x:40, y:330, w:90, h:160, speed:4};
+const Walk_Top = 220;
+const DOOR = { x: W * 0.44, y: 0, w: W * 0.18, h: H };
+
+//--game state (comes from flask, gets saved)--
 //--game variables--
 let gameState = null;
 let boss = null;
@@ -473,7 +487,13 @@ function update() {
 //--DRAWWWWWW--
 function drawPlayer() {
     if (hitCooldown > 0 && Math.floor(hitCooldown / 6) % 2 === 0) return;   // blinks when hurt
+
+function draw() {
+    if (!gameState || gameScreen.hidden || inChestRoom) return;
+    const bg = doorHere() ? IMG.door : IMG.hall;
+    if (imgReady(bg)) ctx.drawImage(bg, 0, 0, W, H);
     if (imgReady(IMG.player)) {
+        player.w = player.h * IMG.player.naturalWidth / IMG.player.naturalHeight;
         ctx.drawImage(IMG.player, player.x, player.y, player.w, player.h);
     } else {
         ctx.fillStyle = "royalblue";
@@ -668,6 +688,8 @@ async function saveGame() {
         messageP.textContent = "Save failed: " + err.message;
     }
 }
+alert("Ohjeet:\n\n1. Ohjeet pelin pelaamiseen. Näin pelaat: Paina 'start game' aloittaaksesi pelin. Liikkuaksesi pelissä voit käyttää nuolinäppäimiä ja välilyönti näppäimellä teet vahinkoa vihollisiin, paina ok jatkaaksesi ");
+// pelin käynnistys tulee tämän jälkeen
 
 function showScreen(screen) {
     for (const s of [startScreen, gameScreen, endScreen]) s.hidden = true;
@@ -788,6 +810,12 @@ if (volumeRange) {
 
 //--entering rooms--
 
+function enterRoom(roomId) {
+    document.querySelectorAll(".room").forEach(room => { room.classList.remove("active"); });
+    document.getElementById(roomId).classList.add("active");
+}
+
+
 const leftDoor = document.getElementById("door-left");
 const rightDoor = document.getElementById("door-right");
 
@@ -845,6 +873,7 @@ document.getElementById("back-btn").addEventListener("click", () => {
    
     backBtn.style.display = "none";
 });
+
 // ---------- LOOP ----------
 =======
 }
