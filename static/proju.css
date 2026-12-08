@@ -208,6 +208,7 @@ html, body {
     height: 320px;
     left: 50%;
     bottom: 25px;
+    background: rgba(255, 0, 0, 0.2);
 }
 
 #game {
