@@ -429,9 +429,7 @@ function draw() {
     }
     drawToast(ctx, canvas);
 };
-=======
-}
->>>>>>> origin/nici-branch
+
 
 function loop() { update(); draw(); requestAnimationFrame(loop); }
 

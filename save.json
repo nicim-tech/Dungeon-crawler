@@ -3,5 +3,8 @@
   "shield": 0,
   "floor": 1,
   "status": "playing",
-  "inventory": []
+  "inventory": [
+    "potion",
+    "sword"
+  ]
 }
