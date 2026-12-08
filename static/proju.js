@@ -320,5 +320,10 @@ volumeRange.addEventListener("input", () => {
     music.volume = volumeRange.value / 100;
 });
 
+//--entering rooms--
+function enterRoom(roomId) {
+    document.querySelectorAll(".room").forEach(room => { room.classList.remove("active"); });
+}
+document.getElementById(roomId).classList.add("active");
 // ---------- LOOP ----------
 loop();
