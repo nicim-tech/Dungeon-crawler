@@ -27,28 +27,12 @@
         </div>
     </section>
 
-    <!-- Hallway doors -->
-    <div id="hallway" class="room active">
-        <div class="door-area"
-             onclick="enterRoom('room 1')">
-        </div>
-        <div class="door-area"
-             onclick="enterRoom('room 2')">
-        </div>
-    </div>
+    <!-- First hallway doors -->
+    <div id="door-hitbox"></div>
 
-    <!-- Door in room 1 -->
+    <button id="back-btn" style="display: none;">Exit room</button>
+
     <div id="room1" class="room">
-        <button class="back"
-            onclick="goBack('hallway')">
-        </button>
-    </div>
-
-    <!-- Door in room 2 -->
-    <div id="room2" class="room">
-        <button class="back"
-            onclick="goBack('hallway')">
-        </button>
     </div>
 
     <!-- Start screen -->
