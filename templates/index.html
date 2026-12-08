@@ -9,7 +9,6 @@
 <body>
     <main>
         <button id="settings-btn">⚙</button>
-
         <div id="settings-menu">
             <label class="setting-row">
                 <span>Music</span>
@@ -23,7 +22,8 @@
                 <span>Volume</span>
                 <input type="range" id="volume-range" min="0" max="100" value="50">
             </label>
-           <button id="save-settings-btn" hidden>Save progress</button> 
+            <button id="save-settings-btn" hidden>Save progress</button>
+            <button id="quit-btn" hidden>Quit</button>
         </div>
     </section>
     <!-- Start screen -->
@@ -66,13 +66,7 @@
         <div class="slot"></div>
     </div>    
 
-    <div id="log"></div>
-    <div id="doors">
-        <button id="door-left">Left door</button>
-        <button id="door-right">Right door</button>
     </div>
-    <button id="save-btn">Save game</button>
-    <button id="quit-btn">Quit</button>
 </section>
         <!-- End screen -->
         <section id="end-screen" hidden>

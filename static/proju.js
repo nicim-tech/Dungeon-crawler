@@ -279,17 +279,6 @@ restartBtn.onclick = async () => {
     } catch (err) { console.error(err); }
 })();
 
-//--save button--
-
-saveBtn.onclick = async () => {
-    try {
-        await api("/api/save", "POST", gameState);
-        messageP.textContent = "Game saved!";
-    } catch (err) {
-        messageP.textContent = "Save failed: " + err.message;
-    }
-};
-
 //--quit button--
 
 quitBtn.onclick = async () => {
