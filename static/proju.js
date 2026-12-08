@@ -27,6 +27,7 @@ const endMsg = document.getElementById("end-msg") || (() => {
     endScreen.prepend(p);
     return p;
 })();
+
 const startBtn = document.getElementById("start-btn");
 const loadBtn = document.getElementById("load-btn");
 const restartBtn = document.getElementById("restart-btn");
@@ -44,7 +45,7 @@ const volumeRange = document.getElementById("volume-range");
 //--music--
 const music = new Audio("/static/audio/music.mp3");   // rename your file to music.mp3
 music.loop = true;
-music.volume = volumeRange.value / 100;
+music.volume = volumeRange.value / 100 ;
 
 //CHEST/CHESTROOMS
 //--chestroom--
