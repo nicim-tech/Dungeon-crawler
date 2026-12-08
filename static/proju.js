@@ -382,7 +382,7 @@ const settingsBtn = document.getElementById("settings-btn");
 const settingsMenu = document.getElementById("settings-menu");
 
 settingsBtn.addEventListener("click", () => {
-    if (settingsMenu.style.display === "block") {
+    } if (settingsMenu.style.display === "block") {
         settingsMenu.style.display = "none";
     } else {
         settingsMenu.style.display = "block";

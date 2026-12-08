@@ -7,10 +7,24 @@
     <link rel="stylesheet" href="/static/proju.css">
 </head>
 <body>
-    <header>
-        <h1>Dungeon crawler</h1>
-    </header>
     <main>
+        <button id="settings-btn">⚙</button>
+
+        <div id="settings-menu">
+            <label class="setting-row">
+                <span>Music</span>
+                <span class="switch">
+                    <input type="checkbox" id="music-toggle" checked>
+                    <span class="slider"></span>
+                </span>
+            </label>
+
+            <label class="setting-row">
+                <span>Volume</span>
+                <input type="range" id="volume-range" min="0" max="100" value="50">
+            </label>
+        </div>
+    </section>
     <!-- Start screen -->
     <section id="start-screen">
         <h1>Dungeon crawler</h1>
@@ -66,5 +80,6 @@
         </section>
     </main>
     <script src="/static/proju.js"></script>
+
 </body>
 </html>
