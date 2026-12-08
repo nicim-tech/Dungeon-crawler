@@ -12,6 +12,8 @@ const endScreen = document.getElementById("end-screen");
 //--hud and buttons--
 const playerHpFill = document.getElementById("hp-fill");
 const playerHpText = document.getElementById("hp-text");
+const shieldText = document.getElementById("shield-text");
+const shieldFill = document.getElementById("shield-fill");
 const inventoryP = document.getElementById("inventory");
 const messageP = document.getElementById("message") || (() => {
     const p = document.createElement("p");
