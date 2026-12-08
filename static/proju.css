@@ -181,7 +181,29 @@ html, body {
 
 #room {
   position: relative;
-  width: 100%;         
+  width: 100%;  
+}
+
+.room {
+    display: none;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+#room1 { 
+    background-image: url('/static/images/huone1.png');
+}
+
+.door-area {
+    position: absolute;
+    cursor: pointer;
+    width: 120px;
+    height: 220px;
+    left: 600px;
+    top: 250px;
 }
 
 #game {
