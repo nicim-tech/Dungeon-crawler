@@ -9,11 +9,11 @@ const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
 const endScreen = document.getElementById("end-screen");
 
-//--player--
-const bossHpBar = document.getElementById("boss-hp-bar");
-const bossHpFill = document.getElementById("boss-hp-fill");
+//--hud and buttons--
 const playerHpFill = document.getElementById("hp-fill");
 const playerHpText = document.getElementById("hp-text");
+const shieldText = document.getElementById("shield-text");
+const shieldFill = document.getElementById("shield-fill");
 const inventoryP = document.getElementById("inventory");
 const messageP = document.getElementById("message") || (() => {
     const p = document.createElement("p");
@@ -32,12 +32,31 @@ const loadBtn = document.getElementById("load-btn");
 const restartBtn = document.getElementById("restart-btn");
 const startMsg = document.getElementById("start-msg");
 const floorText = document.getElementById("floor");
+const quitBtn = document.getElementById("quit-btn");
+
+//--settings elements--
+const settingsBtn = document.getElementById("settings-btn");
+const settingsMenu = document.getElementById("settings-menu");
+const saveSettingsBtn = document.getElementById("save-settings-btn");
+const musicToggle = document.getElementById("music-toggle");
+const volumeRange = document.getElementById("volume-range");
+
+//--music--
+const music = new Audio("/static/audio/music.mp3");   // rename your file to music.mp3
+music.loop = true;
+music.volume = volumeRange.value / 100;
 
 //CHEST/CHESTROOMS
 //--chestroom--
 const chestRoom = document.getElementById("chest-room");
 const chestCanvas = document.getElementById("chestroom");
+<<<<<<< HEAD
 const chestCtx = chestCanvas.getContext("2d"); null;
+=======
+const chestCtx = chestCanvas.getContext("2d");
+const chestImage = new Image();
+let inChestRoom = false;
+>>>>>>> origin/nici-branch
 
 let inChestRoom = false;
 let chestRoomFloor = 1;
@@ -71,6 +90,7 @@ function hideChestRoom() {
     document.getElementById("room").hidden = false;
     inChestRoom = false;
 }
+
 //--item definitions--
 const ITEMS = {
     sword: {name: "Sword"},
@@ -92,16 +112,16 @@ function pickChestLoot() {
     return { type, item: loot[Math.floor(Math.random() * loot.length)] };
 }
 
-//images
-const CHEST_IMG = {}
-function loading(name, file) {
+//--images--
+const IMG = {};
+function loadImg(name, file) {
     const img = new Image();
     img.src = "/static/images/" + file;
-    CHEST_IMG[name] = img;
+    IMG[name] = img;
 }
-loading("hall", "peli.1.png");
-loading("door", "peli.2.png");
-loading("player", "player.png");
+loadImg("hall", "peli.1.png");
+loadImg("door", "peli.2.png");
+loadImg("player", "player.png");
 
 function imgReady(img) {
     return img && img.complete && img.naturalWidth > 0;
@@ -114,6 +134,7 @@ const player = {x:40, y:330, w:90, h:160, speed:4};
 const Walk_Top = 220;
 const DOOR = { x: canvas.width * 0.44, y: 0, w: canvas.width * 0.18, h: canvas.height };
 
+<<<<<<< HEAD
 
 //--floors
 const MAX_FLOOR = 3;
@@ -136,23 +157,50 @@ function newState() {
     };
 }
 
+=======
+//--game state (comes from flask, gets saved)--
+>>>>>>> origin/nici-branch
 let gameState = null;
-let boss = null;
-let hitCooldown = 0;
-let dying = false;
 let pendingItem = null;
 const keys = {};
 
-//doordistance
+//--doors--
 function newDoorDistance() {
     return 2 + Math.floor(Math.random() * 3);
 }
 
+function doorHere() {
+    return gameState.steps >= gameState.doorAt;
+}
+
+function openDoor() {
+    if (!doorHere()) { messageP.textContent = "There is no door here."; return; }
+    const middle = player.x + player.w / 2;
+    if (middle < DOOR.x || middle > DOOR.x + DOOR.w) { messageP.textContent = "Walk up to the door first."; return; }
+    gameState.steps = 0;
+    gameState.doorAt = newDoorDistance();
+    gameState.floor++;
+    player.x = 40; player.y = 330;
+    messageP.textContent = "You went through the door!";
+    if (Math.random() < 1 / 3) {
+        const found = pickChestLoot();
+        pendingItem = found.item;
+        showChestRoom();
+        messageP.textContent = "You found a " + found.type.name + "! Press E to open it.";
+    }
+}
+
+function takeChestItem() {
+    if (pendingItem) {
+        gameState.inventory.push(pendingItem);
+        messageP.textContent = "You found a " + ITEMS[pendingItem].name + "!";
+        pendingItem = null;
+    }
+    hideChestRoom();
+}
 
 //--helpers--
-function overlap(a, b) {
-    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-}
+
 function useItem(name) {
     const i = gameState.inventory.indexOf(name);
     if (i === -1) return;
@@ -176,6 +224,7 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
+<<<<<<< HEAD
 //--messages (drawn on the canvas so you always see them)--
 let toast = "";
 let toastTimer = 0;
@@ -200,6 +249,9 @@ function drawToast(c, cv) {
     c.textAlign = "left";
 }
 
+=======
+//--hud, update, draw--
+>>>>>>> origin/nici-branch
 function updateHud() {
     const p = gameState.player;
     const hp = Math.max(0, p.hp);
@@ -312,6 +364,7 @@ function update() {
     updateBoss();
     updateHud();
 }
+<<<<<<< HEAD
 
 //--drawing--
 function drawPlayer(c) {
@@ -340,6 +393,8 @@ function drawBoss() {
     ctx.strokeStyle = "white";
     ctx.strokeRect(barX, 15, barW, 14);
 }
+=======
+>>>>>>> origin/nici-branch
 
 function draw() {
     if (!gameState || gameScreen.hidden) return;
@@ -348,6 +403,7 @@ function draw() {
 
     const bg = doorHere() ? IMG.door : IMG.hall;
     if (imgReady(bg)) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
+<<<<<<< HEAD
 
     if (boss) drawBoss();
     drawPlayer(ctx);
@@ -356,6 +412,13 @@ function draw() {
         const a = attackBox();
         ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
         ctx.fillRect(a.x, a.y, a.w, a.h);
+=======
+    if (imgReady(IMG.player)) {
+        ctx.drawImage(IMG.player, player.x, player.y, player.w, player.h);
+    } else {
+        ctx.fillStyle = "royalblue";
+        ctx.fillRect(player.x, player.y, player.w, player.h);
+>>>>>>> origin/nici-branch
     }
     if (DEBUG) {
         ctx.strokeStyle = "pink";
@@ -366,8 +429,13 @@ function draw() {
     }
     drawToast(ctx, canvas);
 };
+=======
+}
+>>>>>>> origin/nici-branch
 
-//--start screen--
+function loop() { update(); draw(); requestAnimationFrame(loop); }
+
+//--talk to flask--
 async function api(url, method = "POST", body = null) {
     const options = { method };
     if (body) {
@@ -379,9 +447,21 @@ async function api(url, method = "POST", body = null) {
     return res.json();
 }
 
+async function saveGame() {
+    try {
+        await api("/api/save", "POST", gameState);
+        messageP.textContent = "Game saved!";
+    } catch (err) {
+        messageP.textContent = "Save failed: " + err.message;
+    }
+}
+
+//--screens--
 function showScreen(screen) {
     for (const s of [startScreen, gameScreen, endScreen]) s.hidden = true;
     screen.hidden = false;
+    saveSettingsBtn.hidden = (screen !== gameScreen);   // save button only while playing
+    quitBtn.hidden = (screen !== gameScreen);
 }
 
 function showGame(data) {
@@ -400,11 +480,13 @@ function showGame(data) {
     hideChestRoom();
     if (data.status === undefined || data.status === "playing") {
         showScreen(gameScreen);
+        if (musicToggle.checked) music.play().catch(() => {});   // allowed because of the click
     } else {
         showScreen(endScreen);
     }
 }
 
+<<<<<<< HEAD
 //--background--
 
 const IMG = {};
@@ -474,6 +556,8 @@ function loop() { update(); draw(); requestAnimationFrame(loop); }
 //--save/load(talk to flask)---
 function saveGame() { saveBtn.onclick(); }
 
+=======
+>>>>>>> origin/nici-branch
 //BUTTONS
 
 //--start button, loadbutton, restart button--
@@ -486,33 +570,20 @@ loadBtn.onclick = async () => {
     catch (err) { startMsg.textContent = "Could not load: " + err.message; }
 };
 restartBtn.onclick = async () => {
-    try { showGame (await api("/api/reset", "POST")); }
+    try { showGame(await api("/api/reset", "POST")); }
     catch (err) { console.error(err); }
 };
 (async () => {
     try {
         const { exists } = await api("/api/has_save", "GET");
-        loadBtn.disabled = !exists;    
+        loadBtn.disabled = !exists;
     } catch (err) { console.error(err); }
 })();
 
-//--save button--
-const saveBtn = document.getElementById("save-btn");
-saveBtn.onclick = async () => {
-    try {
-        await api("/api/save", "POST", gameState);
-        messageP.textContent = "Game saved!";
-    } catch (err) {
-        messageP.textContent = "Save failed: " + err.message;
-    }
-};
-
 //--quit button--
-const quitBtn = document.getElementById("quit-btn");
-console.log("quitBtn is:", quitBtn);
 
 quitBtn.onclick = async () => {
-    console.log("quit clicked");
+    music.pause();
     hideChestRoom();
     showScreen(startScreen);
     startMsg.textContent = "";
@@ -521,6 +592,25 @@ quitBtn.onclick = async () => {
         loadBtn.disabled = !exists;
     } catch (err) { console.error(err); }
 };
+
+//--settings--
+settingsBtn.addEventListener("click", () => {
+    settingsMenu.style.display = settingsMenu.style.display === "block" ? "none" : "block";
+});
+
+saveSettingsBtn.addEventListener("click", () => {
+    if (!gameState) return;
+    saveGame();
+    settingsMenu.style.display = "none";
+});
+
+musicToggle.addEventListener("change", () => {
+    if (musicToggle.checked) music.play().catch(() => {});
+    else music.pause();
+});
+volumeRange.addEventListener("input", () => {
+    music.volume = volumeRange.value / 100;
+});
 
 // ---------- LOOP ----------
 loop();
