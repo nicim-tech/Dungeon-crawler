@@ -323,10 +323,10 @@ volumeRange.addEventListener("input", () => {
 });
 
 //--entering rooms--
-function enterRoom() {
-    document.querySelectorAll(".room").forEach(room => { room.classList.remove("active"); });
-    alert("You entered a room!");
-}
+function enterRoom(roomId) {
+    document.querySelectorAll(".room").forEach(room => { room.classList.remove("active");
+    });
 document.getElementById(roomId).classList.add("active");
+}
 // ---------- LOOP ----------
 loop();
