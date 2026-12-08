@@ -322,36 +322,32 @@ const settingsBtn = document.getElementById("settings-btn");
 const settingsMenu = document.getElementById("settings-menu");
 
 settingsBtn.addEventListener("click", () => {
-    } if (settingsMenu.style.display === "block") {
-        settingsMenu.style.display = "none";
-    } else {
-        settingsMenu.style.display = "block";
-    }
+    settingsMenu.style.display = settingsMenu.style.display === "block" ? "none" : "block";
 });
 
 document.getElementById("save-settings-btn").addEventListener("click", () => {
-    alert("Game saved!");
+    saveGame();
 });
 
-document.getElementById("quit-btn").addEventListener("click", () => {
-    location.reload();
-});
+//--music--
 
-HEAD
-const Music = Audio("")
+const Music = new Audio("/static/audio/Musiikin reitti");
 Music.loop = true
 Music.volume = 0.5
-Music.play ()
+let musicMuted = true;
 
 const MuteBtn = Document.getElementById("mute-btn")
 
 MuteBtn.AddEventListener("Click", () => {
-    MusicMuted = !MusicMuted;
+    musicMuted = !musicMuted;
 
-    if (MusicMuted) {
-        MuteBtn.textContent = "🔇";
+    if (musicMuted) {
+        musicMuted = !musicMuted;
+        musicMuted.pause();
+        muteBtn.textContent = "🔇";
     } else {
-        MuteBtn.textContent = "🔊";
+        musicMuted.play();
+        muteBtn.textContent = "🔊";
     }
 });
 
