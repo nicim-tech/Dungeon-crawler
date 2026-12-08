@@ -40,10 +40,6 @@ const music = new Audio("/static/audio/music.mp3");   // rename your file to mus
 music.loop = true;
 music.volume = volumeRange.value / 100;
 
-
-alert("Ohjeet:\n\n1. Ohjeet pelin pelaamiseen. Näin pelaat: Paina 'start game' aloittaaksesi pelin. Liikkuaksesi pelissä voit käyttää nuolinäppäimiä ja välilyönti näppäimellä teet vahinkoa vihollisiin, paina ok jatkaaksesi ");
-// pelin käynnistys tulee tämän jälkeen
-
 //CHEST/CHESTROOMS
 //--chestroom--
 const chestRoom = document.getElementById("chest-room");
@@ -244,6 +240,8 @@ async function saveGame() {
         messageP.textContent = "Save failed: " + err.message;
     }
 }
+alert("Ohjeet:\n\n1. Ohjeet pelin pelaamiseen. Näin pelaat: Paina 'start game' aloittaaksesi pelin. Liikkuaksesi pelissä voit käyttää nuolinäppäimiä ja välilyönti näppäimellä teet vahinkoa vihollisiin, paina ok jatkaaksesi ");
+// pelin käynnistys tulee tämän jälkeen
 
 //--screens--
 function showScreen(screen) {
