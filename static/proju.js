@@ -323,9 +323,6 @@ volumeRange.addEventListener("input", () => {
 });
 
 //--entering rooms--
-function enterRoom(roomId) {
-    document.querySelectorAll(".room").forEach(room => { room.classList.remove("active"); });
-}
-document.getElementById(roomId).classList.add("active");
+document.getElementById("door-hitbox").addEventListener("click", () => openDoor('room1'));
 // ---------- LOOP ----------
 loop();

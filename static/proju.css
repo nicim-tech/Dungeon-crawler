@@ -197,13 +197,13 @@ html, body {
     background-image: url('/static/images/huone1.png');
 }
 
-.door-area {
+#door-hitbox {
     position: absolute;
     cursor: pointer;
-    width: 120px;
-    height: 220px;
-    left: 600px;
-    top: 250px;
+    width: 320px;
+    height: 500px;
+    left: 800px;
+    top: 180px;
 }
 
 #game {
