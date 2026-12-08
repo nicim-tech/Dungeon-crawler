@@ -203,12 +203,13 @@ html, body {
 
 .door-area {
     position: absolute;
-    cursor: pointer;
     width: 160px;
     height: 320px;
-    left: 50%;
+    left: 550px;
+    top: 150px;
     bottom: 25px;
     background: rgba(255, 0, 0, 0.2);
+    z-index: 9999;
 }
 
 #game {
