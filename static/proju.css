@@ -1,5 +1,6 @@
 html, body {
     margin: 0;
+    padding: 0;
 }
 
 [hidden] {
@@ -272,6 +273,23 @@ html, body {
   font-size: 2rem;
   color: white;
 }
-#game-screen button {
+#game-screen{
+  background-size: cover;
   position: relative;
+}
+
+#new-room {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#back-btn {
+    position: fixed;
+    left: 20%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    z-index: 100;
+    padding: 5px 10px;
+    font-size: 12px;
 }

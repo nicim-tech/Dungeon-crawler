@@ -215,6 +215,17 @@ function draw() {
         ctx.strokeStyle = "yellow";
         ctx.strokeRect(DOOR.x, DOOR.y, DOOR.w, DOOR.h);
     }
+
+    if (currentRoom === "hallway") {
+        gameScreen.style.backgroundImage = "url('/static/images/peli.1.png')";
+    }
+
+    if (currentRoom === "room1") {
+        gameScreen.style.backgroundImage = "url('/static/images/huone1.png')";
+    }
+    if (currentRoom === "room2") {
+        gameScreen.style.backgroundImage = "url('/static/images/huone2.png')";
+    }
 }
 
 function loop() { update(); draw(); requestAnimationFrame(loop); }
@@ -323,10 +334,63 @@ volumeRange.addEventListener("input", () => {
 });
 
 //--entering rooms--
-function enterRoom(roomId) {
-    document.querySelectorAll(".room").forEach(room => { room.classList.remove("active");
-    });
-document.getElementById(roomId).classList.add("active");
-}
+const leftDoor = document.getElementById("door-left");
+const rightDoor = document.getElementById("door-right");
+
+console.log(leftDoor);
+console.log(rightDoor);
+
+leftDoor.addEventListener("click", () => {
+    goToRoom("/static/images/huone1.png");
+});
+
+rightDoor.addEventListener("click", () => {
+    goToRoom("/static/images/huone2.png");
+});
+
+function goToRoom(imagePath) {
+    const gameScreen = document.getElementById("game-screen");
+
+    gameScreen.innerHTML = ""; // Clear existing content
+
+    gameScreen.style.backgroundImage = `url('${imagePath}')`;
+    gameScreen.style.backgroundSize = "cover";
+    gameScreen.style.backgroundPosition = "center";}
+    gameScreen.style.width = "100%";
+    gameScreen.style.height = "100%";
+
+document.getElementById("door-left").addEventListener("click", () => {
+
+    document.getElementById("new-room").style.backgroundImage = "url('/static/images/huone1.png')";
+    document.getElementById("new-room").style.backgroundSize = "cover";
+    document.getElementById("new-room").style.backgroundPosition = "center";
+});
+
+document.getElementById("door-right").addEventListener("click", () => {
+    goToRoom("/static/images/huone2.png");
+});
+
+let currentRoom = hallway;
+
+const backBtn = document.getElementById("back-btn");
+
+leftDoor.addEventListener("click", () => {
+    currentRoom = "room1";
+    backBtn.style.display = "block";
+    document.getElementById("game-screen").style.display = "block";  
+});
+
+rightDoor.addEventListener("click", () => {
+    currentRoom = "room2";
+    backBtn.style.display = "block";
+    document.getElementById("game-screen").style.display = "block";
+});
+
+document.getElementById("back-btn").addEventListener("click", () => {
+    currentRoom = "hallway";
+   
+    backBtn.style.display = "none";
+});
+
 // ---------- LOOP ----------
 loop();
