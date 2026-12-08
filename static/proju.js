@@ -24,7 +24,6 @@ const loadBtn = document.getElementById("load-btn");
 const restartBtn = document.getElementById("restart-btn");
 const startMsg = document.getElementById("start-msg");
 const floorText = document.getElementById("floor");
-const saveBtn = document.getElementById("save-btn");
 const quitBtn = document.getElementById("quit-btn");
 
 //--settings elements--
@@ -231,13 +230,21 @@ async function api(url, method = "POST", body = null) {
     return res.json();
 }
 
-function saveGame() { saveBtn.onclick(); }
+async function saveGame() {
+    try {
+        await api("/api/save", "POST", gameState);
+        messageP.textContent = "Game saved!";
+    } catch (err) {
+        messageP.textContent = "Save failed: " + err.message;
+    }
+}
 
 //--screens--
 function showScreen(screen) {
     for (const s of [startScreen, gameScreen, endScreen]) s.hidden = true;
     screen.hidden = false;
     saveSettingsBtn.hidden = (screen !== gameScreen);   // save button only while playing
+    quitBtn.hidden = (screen !== gameScreen);
 }
 
 function showGame(data) {
