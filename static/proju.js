@@ -1,3 +1,4 @@
+// if you switch this to true it shows hit boxes!!
 const DEBUG = false;
 
 //--connecting to html--
