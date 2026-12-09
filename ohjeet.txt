@@ -1,0 +1,5 @@
+Ohjeet pelin pelaamiseen.
+Näin pelaat:
+1. Paina 'start game' aloittaaksesi pelin.
+2. Liikkuaksesi pelissä voit käyttää nuolinäppäimiä ja 
+3. 
