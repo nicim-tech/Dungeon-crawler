@@ -45,10 +45,12 @@ const volumeRange = document.getElementById("volume-range");
 const music = new Audio("/static/audio/music.mp3");  
 music.loop = true;
 music.volume = volumeRange ? volumeRange.value / 100 : 0.5;
-
+//--inv--
 if (inventoryP) inventoryP.hidden = true;
+const oldSlots = document.getElementById("inventory-slots");
+if (oldSlots) oldSlots.hidden = true;
 const oldChestRoom = document.getElementById("chest-room");
-if (oldChestRoom) oldChestRoom.hidden = true;  
+if (oldChestRoom) oldChestRoom.hidden = true;
 
 window.addEventListener("error", e => { say("ERROR: " + e.message); });
 
@@ -63,6 +65,8 @@ const Fist_damage = 5;
 const potion_heal = 40;
 const cupcake_heal = 30;
 const max_shield = 50;
+const chest_chance = 1 / 3;
+const extra_chance = 1 / 6;
 
 //levels
 const LEVELS = {
@@ -96,10 +100,10 @@ function pickChestLoot() {
 function countOf(name) {
     return gameState.inventory.filter(n => n === name).length; }
 
-//--ITEMS pick up, equip, use--
+//--ITEMS pick up, equip, use etc--
 function giveItem(name) {
     gameState.inventory.push(name);
-    if (name === "sword") gameState.swordEquipped = true;   // equipped right away
+    if (name === "sword") gameState.swordEquipped = true;   
     found = { name, timer: 260 };
     say("You found a " + ITEMS[name].name + "!");
 }
@@ -115,9 +119,9 @@ function useSlot(name) {
     if (countOf(name) === 0) { say("You have no " + ITEMS[name].name + "."); return; }
 
     if (name === "potion") {
-        if (p.shield >= p.maxShield) { say("Your shield is already full."); return; }
+        if (p.shield >= max_Shield) { say("Your shield is already full."); return; }
         gameState.inventory.splice(gameState.inventory.indexOf("potion"), 1);
-        p.shield = Math.min(p.maxShield, p.shield + potion_heal);
+        p.shield = Math.min(p.max_Shield, p.shield + potion_heal);
         say("Potion: +" + potion_heal + " shield");
     }
     if (name === "cupcake") {
@@ -136,8 +140,6 @@ function damagePlayer(amount) {
     else say("The boss hit you! -" + amount);
 }
 
-
-
 //--images--
 const IMG = {};
 function loadImg(name, file) {
@@ -155,6 +157,8 @@ loadImg("bossroom", "bossroom.png");
 loadImg("chest1", "arkkuhuone1.png"); 
 loadImg("chest2", "arkkuhuone2.png"); 
 loadImg("chest3", "arkkuhuone3.png"); 
+loadImg("extra1", "huone1.png");
+loadImg("extra2", "huone2.png");
 for (const n of HotBar) loadImg(n, ITEMS[n].file);
 
 function imgReady(img) {
@@ -167,6 +171,8 @@ let boss = null;
 let pendingItem = null;
 let inChestRoom = false;
 let inBossRoom = false;
+let inExtraRoom = false;
+let extraRoomNumber = 1;
 let chestRoomFloor = 1;
 let hitCooldown = 0;
 let attackCooldown = 0;
@@ -200,7 +206,7 @@ function say(text) {
     toastTimer = 180;
 }
 
-//--hud update
+//--hud--
 function updateHud() {
     const p = gameState.player;
     const hp = Math.max(0, p.hp);
@@ -222,19 +228,15 @@ function attackBox() {
     return { x: player.x - 15, y: player.y, w: player.w + 30, h: player.h };
 }
 
-
-function bossNeeded() {
-    return gameState.doorsPassed >= doors_per_floor && !gameState.bossBeaten;
-}
-
 //--chestroom
 function enterChestRoom(floorNumber) {
     const result = pickChestLoot();
     pendingItem = result.item;
     chestRoomFloor = floorNumber;
     inChestRoom = true;
-    boss = null;
     inBossRoom = false;
+    inExtraRoom = false;
+    boss = null;
     spawnPlayer();
     say("You found a " + result.type.name + "! Press E to open it.");
 }
@@ -247,13 +249,23 @@ function takeChestItem() {
     inChestRoom = false;
     spawnPlayer();
 }
-//doors bossroom floors
+function enterExtraRoom() {
+    extraRoomNumber = Math.random() < 0.5 ? 1 : 2;
+    inExtraRoom = true;
+    spawnPlayer();
+    say("A quiet room. Look around, press E to go back.");
+}
+
+function leaveExtraRoom() {
+    inExtraRoom = false;
+    spawnPlayer();
+}
+//--doors, bossroom floors,floors--
 function openDoor() {
     if (!doorHere()) { say("There is no door here."); return; }
     const middle = player.x + player.w / 2;
     if (middle < door.x || middle > door.x + door.w) { say("Walk up to the door first."); return; }
 
-    // the door after the last normal one leads to the boss room
     if (gameState.doorsPassed >= doors_per_floor) {
         if (!gameState.bossBeaten) enterBossRoom();
         else advanceFloor();
@@ -265,7 +277,10 @@ function openDoor() {
     gameState.steps = 0;
     gameState.doorAt = newDoorDistance();
     spawnPlayer();
-    if (Math.random() < 1 / 3) enterChestRoom(clearedFloor);
+
+    const roll = Math.random();
+    if (roll < chest_chance) enterChestRoom(clearedFloor);
+    else if (roll < chest_chance + extra_chance) enterExtraRoom();
     else say("You went through the door!");
 }
 
@@ -322,7 +337,6 @@ function updateBoss() {
         boss.x += Math.sign(playerMid - bossMid) * boss.speed;
     }
     boss.y = Math.max(0, player.y + player.h - boss.h);
-
     if (hitCooldown === 0 && overlap(pb, bossBox())) {
         hitCooldown = 60;        
         damagePlayer(boss.damage);          
@@ -352,11 +366,14 @@ window.addEventListener("keydown", e => {
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
     keys[k] = true;
     if (e.repeat) return;
-        if (k === "e") {if (inChestRoom) takeChestItem();
+    
+    if (k === "e") {
+        if (inChestRoom) takeChestItem();
         else if (inBossRoom) leaveBossRoom();
+        else if (inExtraRoom) leaveExtraRoom();
         else openDoor();
     }
-    if (!inChestRoom) {
+    if (!inChestRoom && !inExtraRoom) {
         if (k === " ") attack();
         if (k === "1") useSlot("potion");
         if (k === "2") useSlot("cupcake");
@@ -364,7 +381,8 @@ window.addEventListener("keydown", e => {
     }
     if (k === "k") saveGame();
 });
-window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false;
+});
 
 function slotRect(i) {
     const size = 64, gap = 12;
@@ -405,7 +423,7 @@ function update() {
 
     movePlayer(canvas.height);
 
-    if (inChestRoom || inBossRoom) {    
+    if (inChestRoom || inBossRoom || inExtraRoom){    
         if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
         if (inBossRoom) updateBoss();
         updateHud();
@@ -419,7 +437,7 @@ function update() {
 }
 //--DRAWWWWWW--
 function drawPlayer() {
-    if (hitCooldown > 0 && Math.floor(hitCooldown / 6) % 2 === 0) return;   // blinks when hurt
+    if (hitCooldown > 0 && Math.floor(hitCooldown / 6) % 2 === 0) return;
     if (imgReady(IMG.player)) {
         ctx.drawImage(IMG.player, player.x, player.y, player.w, player.h);
     } else {
@@ -473,13 +491,13 @@ function drawHotbar() {
         ctx.strokeRect(s.x, s.y, s.w, s.h);
         ctx.lineWidth = 1;
 
-        ctx.globalAlpha = count > 0 ? 1 : 0.25;      // faded when you don't have it
+        ctx.globalAlpha = count > 0 ? 1 : 0.25; 
         drawIcon(name, s.x + 8, s.y + 8, s.w - 16);
         ctx.globalAlpha = 1;
 
         ctx.fillStyle = "white";
         ctx.font = "13px sans-serif";
-        ctx.fillText(String(i + 1), s.x + 5, s.y + 15);            // key number
+        ctx.fillText(String(i + 1), s.x + 5, s.y + 15);      
         if (name !== "sword" && count > 0) ctx.fillText("x" + count, s.x + s.w - 24, s.y + s.h - 6);
         if (equipped) ctx.fillText("on", s.x + s.w - 20, s.y + 15);
     });
@@ -520,7 +538,7 @@ function drawOverlay() {
 function draw() {
     if (!gameState || gameScreen.hidden) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
- 
+    
 
     if (inChestRoom) {
         const img = IMG ["chest" + chestRoomFloor];
@@ -534,6 +552,19 @@ function draw() {
         drawOverlay(ctx);
         return;
     }
+    if (inExtraRoom) {
+        const img = IMG["extra" + extraRoomNumber];
+        if (imgReady(img)) ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        drawPlayer();
+        ctx.font = "22px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "white";
+        ctx.fillText("Press E to go back", canvas.width / 2, canvas.height - 100);
+        ctx.textAlign = "left";
+        drawHotbar();
+        drawOverlay();
+        return;
+    }
     if (inBossRoom) {
         if (imgReady(IMG.bossroom)) {
             ctx.drawImage(IMG.bossroom, 0, 0, canvas.width, canvas.height);
@@ -542,12 +573,12 @@ function draw() {
             ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
     } else {
-
-    const bg = doorHere() ? IMG.door : IMG.hall;
-    if (imgReady(bg)) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
+        const bg = doorHere() ? IMG.door : IMG.hall;
+        if (imgReady(bg)) ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
     }
     if (boss) drawBoss();
     drawPlayer(ctx);
+
     if (attackFlash > 0) {
         const a = attackBox();
         ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
@@ -590,7 +621,7 @@ async function api(url, method = "POST", body = null) {
     const options = { method };
     if (body) {
         options.headers = { "Content-Type": "application/json" };
-        options.body = JSON.stringify(body);      // turn the object into text
+        options.body = JSON.stringify(body);     
     }
     const res = await fetch(url, options);
     if (!res.ok) throw new Error("Server error " + res.status);
@@ -681,22 +712,16 @@ restartBtn.onclick = async () => {
     try { showGame(await api("/api/reset", "POST"), true); }
     catch (err) { console.error(err); }
 };
-(async () => {
-    try {
-        const { exists } = await api("/api/has_save", "GET");
-        loadBtn.disabled = !exists;
-    } catch (err) { console.error(err); }
-})();
-quitBtn.onclick = async () => {
+
+
+quitBtn.onclick = () => {
     music.pause();
     inChestRoom = false;
     inBossRoom = false;
+    inExtraRoom = false;
     showScreen(startScreen);
     startMsg.textContent = "";
-    try {
-        const { exists } = await api("/api/has_save", "GET");
-        loadBtn.disabled = !exists;
-    } catch (err) { console.error(err); }
+    refreshLoadButton();
 };
 
 //--settings--
@@ -724,65 +749,7 @@ if (volumeRange) {
 });
 }
 
-//--entering rooms--
 
-const leftDoor = document.getElementById("door-left");
-const rightDoor = document.getElementById("door-right");
-
-console.log(leftDoor);
-console.log(rightDoor);
-
-leftDoor.addEventListener("click", () => {
-    goToRoom("/static/images/huone1.png");
-});
-
-rightDoor.addEventListener("click", () => {
-    goToRoom("/static/images/huone2.png");
-});
-
-function goToRoom(imagePath) {
-    const gameScreen = document.getElementById("game-screen");
-
-    gameScreen.innerHTML = ""; // Clear existing content
-
-    gameScreen.style.backgroundImage = `url('${imagePath}')`;
-    gameScreen.style.backgroundSize = "cover";
-    gameScreen.style.backgroundPosition = "center";}
-    gameScreen.style.width = "100%";
-    gameScreen.style.height = "100%";
-
-document.getElementById("door-left").addEventListener("click", () => {
-
-    document.getElementById("new-room").style.backgroundImage = "url('/static/images/huone1.png')";
-    document.getElementById("new-room").style.backgroundSize = "cover";
-    document.getElementById("new-room").style.backgroundPosition = "center";
-});
-
-document.getElementById("door-right").addEventListener("click", () => {
-    goToRoom("/static/images/huone2.png");
-});
-
-let currentRoom = hallway;
-
-const backBtn = document.getElementById("back-btn");
-
-leftDoor.addEventListener("click", () => {
-    currentRoom = "room1";
-    backBtn.style.display = "block";
-    document.getElementById("game-screen").style.display = "block";  
-});
-
-rightDoor.addEventListener("click", () => {
-    currentRoom = "room2";
-    backBtn.style.display = "block";
-    document.getElementById("game-screen").style.display = "block";
-});
-
-document.getElementById("back-btn").addEventListener("click", () => {
-    currentRoom = "hallway";
-   
-    backBtn.style.display = "none";
-});
 // ---------- LOOP ----------
 refreshLoadButton();
 loop();
