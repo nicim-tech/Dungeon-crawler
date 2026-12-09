@@ -865,3 +865,4 @@ document.getElementById("back-btn").addEventListener("click", () => {
 // ---------- LOOP ----------
 refreshLoadButton();
 loop();
+}
