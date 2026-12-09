@@ -183,7 +183,7 @@ let found = { name: null, timer: 0 };
 const keys = {};
 
 // --character--
-const player = {x:40, y:330, w:90, h:160, speed: playerSpeed};
+const player = {x:40, y:330, w: 100, h:200, speed: playerSpeed};
 const Walk_Top = 220;
 const door = { x: canvas.width * 0.44, y: 0, w: canvas.width * 0.18, h: canvas.height };
 
@@ -439,7 +439,10 @@ function update() {
 function drawPlayer() {
     if (hitCooldown > 0 && Math.floor(hitCooldown / 6) % 2 === 0) return;
     if (imgReady(IMG.player)) {
-        ctx.drawImage(IMG.player, player.x, player.y, player.w, player.h);
+        const ratio = IMG.player.naturalWidth / IMG.player.naturalHeight;
+        const drawW = player.h * ratio;
+        const drawX = player.x + (player.w - drawW) / 2;
+        ctx.drawImage(IMG.player, drawX, player.y, drawW, player.h);
     } else {
         ctx.fillStyle = "royalblue";
         ctx.fillRect(player.x, player.y, player.w, player.h);
