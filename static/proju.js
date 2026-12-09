@@ -447,16 +447,7 @@ function update() {
 }
 //--DRAWWWWWW--
 function drawPlayer() {
-<<<<<<< HEAD
-    if (hitCooldown > 0 && Math.floor(hitCooldown / 6) % 2 === 0) return;   // blinks when hurt
-
-function draw() {
-    if (!gameState || gameScreen.hidden || inChestRoom) return;
-    const bg = doorHere() ? IMG.door : IMG.hall;
-    if (imgReady(bg)) ctx.drawImage(bg, 0, 0, W, H);
-=======
     if (hitCooldown > 0 && Math.floor(hitCooldown / 6) % 2 === 0) return;
->>>>>>> origin/ella-branch
     if (imgReady(IMG.player)) {
         player.w = player.h * IMG.player.naturalWidth / IMG.player.naturalHeight;
         ctx.drawImage(IMG.player, player.x, player.y, player.w, player.h);
