@@ -1,5 +1,6 @@
 html, body {
     margin: 0;
+    padding: 0;
 }
 
 [hidden] {
@@ -53,7 +54,7 @@ html, body {
     object-fit: cover;
 }
 
-/* ---------- settings button + menu ---------- */
+
 #settings-btn {
     position: fixed;
     top: 15px;
@@ -75,7 +76,7 @@ html, body {
 }
 
 #settings-menu {
-    display: none;              /* your JS switches this to "block" */
+    display: none;            
     position: fixed;
     top: 68px;
     right: 15px;
@@ -97,7 +98,6 @@ html, body {
     padding: 8px 0;
 }
 
-/* ---------- toggle switch ---------- */
 .switch {
     position: relative;
     display: inline-block;
@@ -105,7 +105,7 @@ html, body {
     height: 26px;
 }
 .switch input {
-    opacity: 0;                 /* hide the real checkbox */
+    opacity: 0;              
     width: 0;
     height: 0;
 }
@@ -117,7 +117,7 @@ html, body {
     cursor: pointer;
     transition: background 0.25s;
 }
-.slider::before {               /* the round knob */
+.slider::before {               
     content: "";
     position: absolute;
     left: 3px;
@@ -139,7 +139,6 @@ html, body {
     outline-offset: 2px;
 }
 
-/* ---------- volume range slider ---------- */
 #volume-range {
     -webkit-appearance: none;
     appearance: none;
@@ -182,7 +181,30 @@ html, body {
 
 #room {
   position: relative;
-  width: 100%;         
+  width: 100%;  
+}
+
+.room {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    background-size: cover;
+    background-position: center;
+}
+
+.active {
+    display: block;
+}
+
+#room1 { 
+    background-image: url('/static/images/huone1.png');
+}
+#room2 { 
+    background-image: url('/static/images/huone2.png');
+}
+
+#hallway {
+    position : relative;
 }
 
 #game {
@@ -239,6 +261,23 @@ html, body {
   font-size: 2rem;
   color: white;
 }
-#game-screen button {
+#game-screen{
+  background-size: cover;
   position: relative;
+}
+
+#new-room {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+#back-btn {
+    position: fixed;
+    left: 20%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    z-index: 100;
+    padding: 5px 10px;
+    font-size: 12px;
 }
