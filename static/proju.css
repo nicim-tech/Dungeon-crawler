@@ -35,9 +35,6 @@ html, body {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-}
-
-#game-screen {
     isolation: isolate;
 }
 

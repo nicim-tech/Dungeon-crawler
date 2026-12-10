@@ -487,18 +487,7 @@ function drawIcon(name, x, y, size) {
         ctx.fillText(ITEMS[name].letter, x + size / 2, y + size * 0.67);
         ctx.textAlign = "left";
     }
-
-    if (currentRoom === "hallway") {
-        gameScreen.style.backgroundImage = "url('/static/images/peli.1.png')";
-    }
-
-    if (currentRoom === "room1") {
-        gameScreen.style.backgroundImage = "url('/static/images/huone1.png')";
-    }
-    if (currentRoom === "room2") {
-        gameScreen.style.backgroundImage = "url('/static/images/huone2.png')";
-    }
-}
+}    
 
 function drawHotbar() {
     HotBar.forEach((name, i) => {
