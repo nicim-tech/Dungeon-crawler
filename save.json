@@ -1,7 +1,9 @@
 {
   "hp": 100,
   "shield": 0,
-  "floor": 1,
+  "floor": 2,
   "status": "playing",
-  "inventory": []
+  "inventory": [
+    "sword"
+  ]
 }
