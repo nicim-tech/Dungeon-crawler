@@ -5,12 +5,6 @@ const DEBUG = false;
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
-const W = 800, H = 450;   // game size used for positions
-canvas.width = W * 2;     // double resolution
-canvas.height = H * 2;
-ctx.setTransform(2, 0, 0, 2, 0, 0);
-ctx.imageSmoothingQuality = "high";
-
 //--screens--
 const startScreen = document.getElementById("start-screen");
 const gameScreen = document.getElementById("game-screen");
@@ -52,6 +46,7 @@ const volumeRange = document.getElementById("volume-range");
 const music = new Audio("/static/audio/music.mp3");  
 music.loop = true;
 music.volume = volumeRange ? volumeRange.value / 100 : 0.5;
+
 //--inv--
 if (inventoryP) inventoryP.hidden = true;
 const oldSlots = document.getElementById("inventory-slots");
@@ -62,14 +57,14 @@ if (oldChestRoom) oldChestRoom.hidden = true;
 window.addEventListener("error", e => { say("ERROR: " + e.message); });
 
 //item, floor and char settings
-const playerSpeed = 3;
+const playerSpeed = 4;
 const MAX_FLOOR = 3;
 const doors_per_floor = 3;   
 //bossroom
 const sword_damage = 16;
 //equipped
 const Fist_damage = 5;
-const potion_heal = 40;
+const potion_shield = 40;
 const cupcake_heal = 30;
 const max_shield = 50;
 const chest_chance = 1 / 3;
@@ -81,6 +76,29 @@ const LEVELS = {
     2: { bossHp: 120, bossDamage: 12, bossSpeed: 1.6, bossW: 175, bossH: 220 },
     3: { bossHp: 200, bossDamage: 18, bossSpeed: 2.0, bossW: 200, bossH: 250 },
 };
+
+//--boss animation--
+const boss_frame = 360;
+const boss_sprite = 220;
+const boss_feet_x = 180;
+const boss_feet_y = 350;
+const idle_frames = 8, idle_fps = 8;
+const attack_frames = 12, attack_fps = 12;
+const attack_hit_frame = 5;
+const attack_reach = 50;
+const attack_pause = 700;
+
+//--player animation--
+const player_frame_w = 380, player_frame_h = 400;
+const player_sprite = 320;
+const player_feet_x = 100, player_feet_y = 392;
+const p_idle = {frames: 8, fps: 6};
+const p_walk = {frames: 8, fps: 10};
+const p_attack = {frames: 10, fps: 16};
+const p_attack_hit_frame = 5;
+const sword_reach = 70;
+const fist_reach = 35;
+
 
 //--item definitions--
 const ITEMS = {
@@ -95,7 +113,7 @@ const HotBar = ["potion", "cupcake", "sword"];
 const CHEST_TYPES = [
     { name: "1 chest", loot: ["potion", "cupcake"] },
     { name: "2 chest",   loot: ["potion"] },
-    { name: "3 chest", loot: ["sword"] },
+    { name: "3 chest", loot: ["sword", "cupcake"] },
 ];
 
 function pickChestLoot() {
@@ -126,10 +144,10 @@ function useSlot(name) {
     if (countOf(name) === 0) { say("You have no " + ITEMS[name].name + "."); return; }
 
     if (name === "potion") {
-        if (p.shield >= max_Shield) { say("Your shield is already full."); return; }
+        if (p.shield >= max_shield) { say("Your shield is already full."); return; }
         gameState.inventory.splice(gameState.inventory.indexOf("potion"), 1);
-        p.shield = Math.min(p.max_Shield, p.shield + potion_heal);
-        say("Potion: +" + potion_heal + " shield");
+        p.shield = Math.min(p.max_shield, p.shield + potion_shield);
+        say("Potion: +" + potion_shield + " shield");
     }
     if (name === "cupcake") {
         if (p.hp >= p.maxHp) { say("Your HP is already full."); return; }
@@ -138,6 +156,7 @@ function useSlot(name) {
         say("Cupcake: +" + cupcake_heal + " HP");
     }
 }
+
 function damagePlayer(amount) {
     const p = gameState.player;
     const absorbed = Math.min(p.shield, amount);
@@ -157,9 +176,17 @@ function loadImg(name, file) {
 loadImg("hall", "peli.2.png");    
 loadImg("door", "peli.1.png");    
 loadImg("player", "player.png");
+for (const anim of ["idle","walk","attack"]) {
+    loadImg("player_" + anim, "player_" + anim + ".png");                
+    loadImg("player_" + anim + "_sword", "player_" + anim + "_sword.png");
+}
 loadImg("boss1", "boss1.png");
 loadImg("boss2", "boss2.png");
 loadImg("boss3", "boss3.png");
+for (let n = 1; n <= 3; n++) {
+    loadImg("boss" + n + "_idle", "boss" + n + "_idle.png");
+    loadImg("boss" + n + "_attack", "boss" + n + "_attack.png");
+}
 loadImg("bossroom", "bossroom.png");
 loadImg("chest1", "arkkuhuone1.png"); 
 loadImg("chest2", "arkkuhuone2.png"); 
@@ -171,13 +198,6 @@ for (const n of HotBar) loadImg(n, ITEMS[n].file);
 function imgReady(img) {
     return img && img.complete && img.naturalWidth > 0;
 }
-
-//CHARACTER OVERALL
-
-// --character--
-const player = {x:40, y:330, w:90, h:160, speed:4};
-const Walk_Top = 220;
-const DOOR = { x: W * 0.44, y: 0, w: W * 0.18, h: H };
 
 //--game state (comes from flask, gets saved)--
 //--game variables--
@@ -198,10 +218,23 @@ let found = { name: null, timer: 0 };
 const keys = {};
 
 
+const player = {
+    x: 40, y: 330, w: 90, h: 160, speed: PLAYER_SPEED,
+    facing: 1,           
+    moving: false,        
+    state: "idle",        
+    attackStart: 0,      
+    hitDone: false,       
+};
+const Walk_Top = 220;
+const door = { x: canvas.width * 0.44, y: 0, w: canvas.width * 0.18, h: canvas.height };
+
 function newDoorDistance() {
     return 2 + Math.floor(Math.random() * 3);
 }
 function spawnPlayer() {
+    player.state = "idle";
+    player.moving = false;
     player.x = 40;
     player.y = Math.max(Walk_Top, canvas.height - player.h - 20);
 }
@@ -235,8 +268,14 @@ function playerBox() {
 function bossBox() {
     return { x: boss.x + boss.w * 0.2, y: boss.y, w: boss.w * 0.6, h: boss.h };
 }
+function isArmed() {
+    return !!gameState && gameState.swordEquipped && countOf("sword") > 0;
+}
 function attackBox() {
-    return { x: player.x - 15, y: player.y, w: player.w + 30, h: player.h };
+    const reach = isArmed() ? SWORD_REACH : FIST_REACH;
+    return player.facing > 0
+        ? { x: player.x, y: player.y, w: player.w + reach, h: player.h }
+        : { x: player.x - reach, y: player.y, w: player.w + reach, h: player.h };
 }
 
 //--chestroom
@@ -323,7 +362,12 @@ function spawnBoss() {
         hp: L.bossHp, maxHp: L.bossHp,
         damage: L.bossDamage, speed: L.bossSpeed,
         w: L.bossW, h: L.bossH,
-        x: canvas.width - L.bossW - 80, y: 0
+        x: canvas.width - L.bossW - 80, y: 0,
+        state: "idle",                      
+        animStart: 0,                     
+        hitDone: false,                  
+        facing: -1,                      
+        nextAttack: performance.now() + 900
     };
     say("A boss guards the door! SPACE = attack");
 }
@@ -339,21 +383,46 @@ function die() {
     showEnd("You died on floor " + gameState.floor + "...");
 }
 
+function bossReach() {
+    const b = bossBox();
+    return { x: b.x - attack_reach, y: b.y, w: b.w + attack_reach * 2, h: b.h };
+}
+
 function updateBoss() {
     if (!boss) return;
+    const now = performance.now();
     const pb = playerBox();
     const bossMid = boss.x + boss.w / 2;
     const playerMid = pb.x + pb.w / 2;
+    boss.y = Math.max(0, player.y + player.h - boss.h);   
+
+    if (boss.state === "attack") {
+        const f = Math.floor((now - boss.animStart) / 1000 * attack_fps);
+        if (!boss.hitDone && f >= attack_hit_frame) {
+            boss.hitDone = true;
+            if (hitCooldown === 0 && overlap(pb, bossReach())) {
+                hitCooldown = 60;                          
+                damagePlayer(boss.damage);
+                if (gameState.player.hp <= 0) { die(); return; }
+            }
+        }
+        if (f >= attack_frames) {
+            boss.state = "idle";
+            boss.nextAttack = now + attack_pause;
+        }
+        return;
+    }
+    boss.facing = playerMid < bossMid ? -1 : 1;
     if (Math.abs(playerMid - bossMid) > boss.speed) {
         boss.x += Math.sign(playerMid - bossMid) * boss.speed;
     }
-    boss.y = Math.max(0, player.y + player.h - boss.h);
-    if (hitCooldown === 0 && overlap(pb, bossBox())) {
-        hitCooldown = 60;        
-        damagePlayer(boss.damage);          
-        if (gameState.player.hp <= 0) die();
+    if (now >= boss.nextAttack && overlap(pb, bossReach())) {
+        boss.state = "attack";
+        boss.animStart = now;
+        boss.hitDone = false;
     }
 }
+
 function attack() {
     if (!boss || attackCooldown > 0) return;
     attackCooldown = 20;
@@ -368,6 +437,25 @@ function attack() {
             saveGame();
         }
     }
+}
+
+function updatePlayerAttack() {
+    if (player.state !== "attack") return;
+    const f = Math.floor((performance.now() - player.attackStart) / 1000 * p_attack.fps);
+
+    if (!player.hitDone && f >= p_attack_hit_frame) {
+        player.hitDone = true;
+        if (boss && overlap(attackBox(), bossBox())) {
+            boss.hp -= isArmed() ? sword_damage : Fist_damage;
+            if (boss.hp <= 0) {
+                boss = null;
+                gameState.bossBeaten = true;
+                say("Boss defeated! Press E to continue.");
+                saveGame();
+            }
+        }
+    }
+    if (f >= p_attack.frames) player.state = "idle";
 }
 
 //--keyboard input--
@@ -413,13 +501,15 @@ canvas.addEventListener("click", e => {
 
 //--update--
 function movePlayer(height) {
-    if (keys["arrowup"] || keys["w"]) player.y -= player.speed;
-    if (keys["arrowdown"] || keys["s"]) player.y += player.speed;
-    if (keys["arrowleft"] || keys["a"]) player.x -= player.speed;
-    if (keys["arrowright"] || keys["d"]) player.x += player.speed;
-
+    player.moving = false;
+    if (player.state !== "attack") {
+    if (keys["arrowup"] || keys["w"]) { player.y -= player.speed; player.moving = true; }
+    if (keys["arrowdown"] || keys["s"])  { player.y += player.speed; player.moving = true; }
+    if (keys["arrowleft"] || keys["a"]) { player.x -= player.speed; player.moving = true; player.facing = -1; }
+    if (keys["arrowright"] || keys["d"]) { player.x += player.speed; player.moving = true; player.facing = 1; }
+    }
     if (player.y < Walk_Top) player.y = Walk_Top;
-    if (player.y + player.h > height) player.y = height - player.h;
+    if (player.y + player.h > canvas.height) player.y = canvas.height - player.h;
     if (player.x < 0) player.x = 0;
 }
 
@@ -433,6 +523,7 @@ function update() {
     if (found.timer > 0) found.timer--;
 
     movePlayer(canvas.height);
+    updatePlayerAttack();
 
     if (inChestRoom || inBossRoom || inExtraRoom){    
         if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
@@ -449,7 +540,26 @@ function update() {
 //--DRAWWWWWW--
 function drawPlayer() {
     if (hitCooldown > 0 && Math.floor(hitCooldown / 6) % 2 === 0) return;
-    if (imgReady(IMG.player)) {
+    
+    
+    const anim = player.state === "attack" ? "attack" : (player.moving ? "walk" : "idle");
+    const info = anim === "attack" ? P_ATTACK : (anim === "walk" ? P_WALK : P_IDLE);
+    const sheet = IMG["player_" + anim + (isArmed() ? "_sword" : "")];
+
+    if (imgReady(sheet)) {
+        const now = performance.now();
+        let f = anim === "attack"
+            ? Math.min(Math.floor((now - player.attackStart) / 1000 * info.fps), info.frames - 1)
+            : Math.floor(now / 1000 * info.fps) % info.frames;
+
+        const s = player.h / PLAYER_SPRITE_H;                       // scale so she is player.h tall
+        ctx.save();
+        ctx.translate(player.x + player.w / 2, player.y + player.h); // her feet
+        if (player.facing < 0) ctx.scale(-1, 1);                    // the sheets look right, so flip them
+        ctx.drawImage(sheet, f * PLAYER_FRAME_W, 0, PLAYER_FRAME_W, PLAYER_FRAME_H,
+                      -PLAYER_FEET_X * s, -PLAYER_FEET_Y * s, PLAYER_FRAME_W * s, PLAYER_FRAME_H * s);
+        ctx.restore();
+    } else if (imgReady(IMG.player)) {                              // sheets missing: old single picture
         ctx.drawImage(IMG.player, player.x, player.y, player.w, player.h);
     } else {
         ctx.fillStyle = "royalblue";
@@ -458,12 +568,31 @@ function drawPlayer() {
 }
 
 function drawBoss() {
-        const bossImg = IMG["boss" + gameState.floor];
-    if (imgReady(bossImg)) {
-        ctx.drawImage(bossImg, boss.x, boss.y, boss.w, boss.h);
+    const now = performance.now();
+    const attacking = boss.state === "attack";
+    const sheet = IMG["boss" + gameState.floor + (attacking ? "_attack" : "_idle")];
+
+    if (imgReady(sheet)) {
+        const frames = attacking ? ATTACK_FRAMES : IDLE_FRAMES;
+        const fps = attacking ? ATTACK_FPS : IDLE_FPS;
+        let f = Math.floor((now - (attacking ? boss.animStart : 0)) / 1000 * fps);
+        f = attacking ? Math.min(f, frames - 1) : f % frames;
+
+        const s = boss.h / BOSS_SPRITE;                      // scale so the boss is boss.h tall
+        ctx.save();
+        ctx.translate(boss.x + boss.w / 2, boss.y + boss.h); // the boss's feet
+        if (boss.facing > 0) ctx.scale(-1, 1);               // the sheets look left, so flip them
+        ctx.drawImage(sheet, f * BOSS_FRAME, 0, BOSS_FRAME, BOSS_FRAME,
+                      -BOSS_FEET_X * s, -BOSS_FEET_Y * s, BOSS_FRAME * s, BOSS_FRAME * s);
+        ctx.restore();
     } else {
-        ctx.fillStyle = "crimson";
-        ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
+        const still = IMG["boss" + gameState.floor];         // old single picture, if the sheets are missing
+        if (imgReady(still)) {
+            ctx.drawImage(still, boss.x, boss.y, boss.w, boss.h);
+        } else {
+            ctx.fillStyle = "crimson";
+            ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
+        }
     }
     const barW = 300;
     const barX = (canvas.width - barW) / 2;
@@ -487,7 +616,7 @@ function drawIcon(name, x, y, size) {
         ctx.fillText(ITEMS[name].letter, x + size / 2, y + size * 0.67);
         ctx.textAlign = "left";
     }
-}    
+}
 
 function drawHotbar() {
     HotBar.forEach((name, i) => {
@@ -590,11 +719,7 @@ function draw() {
     if (boss) drawBoss();
     drawPlayer(ctx);
 
-    if (attackFlash > 0) {
-        const a = attackBox();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-        ctx.fillRect(a.x, a.y, a.w, a.h);
-    }
+
     if (DEBUG) {
         ctx.strokeStyle = "pink";
         const p = playerBox();
