@@ -219,7 +219,7 @@ const keys = {};
 
 
 const player = {
-    x: 40, y: 330, w: 90, h: 160, speed: PLAYER_SPEED,
+    x: 40, y: 330, w: 90, h: 160, speed: playerSpeed,
     facing: 1,           
     moving: false,        
     state: "idle",        
@@ -543,7 +543,7 @@ function drawPlayer() {
     
     
     const anim = player.state === "attack" ? "attack" : (player.moving ? "walk" : "idle");
-    const info = anim === "attack" ? P_ATTACK : (anim === "walk" ? P_WALK : P_IDLE);
+    const info = anim === "attack" ? P_ATTACK : (anim === "walk" ? p_walk : p_idle);
     const sheet = IMG["player_" + anim + (isArmed() ? "_sword" : "")];
 
     if (imgReady(sheet)) {
@@ -552,12 +552,12 @@ function drawPlayer() {
             ? Math.min(Math.floor((now - player.attackStart) / 1000 * info.fps), info.frames - 1)
             : Math.floor(now / 1000 * info.fps) % info.frames;
 
-        const s = player.h / PLAYER_SPRITE_H;                       // scale so she is player.h tall
+        const s = player.h / player_sprite;                       // scale so she is player.h tall
         ctx.save();
         ctx.translate(player.x + player.w / 2, player.y + player.h); // her feet
         if (player.facing < 0) ctx.scale(-1, 1);                    // the sheets look right, so flip them
-        ctx.drawImage(sheet, f * PLAYER_FRAME_W, 0, PLAYER_FRAME_W, PLAYER_FRAME_H,
-                      -PLAYER_FEET_X * s, -PLAYER_FEET_Y * s, PLAYER_FRAME_W * s, PLAYER_FRAME_H * s);
+        ctx.drawImage(sheet, f * player_frame_w, 0, player_frame_w, player_frame_h,
+                      -player_feet_x * s, -player_feet_y * s, player_frame_w * s, player_frame_h * s);
         ctx.restore();
     } else if (imgReady(IMG.player)) {                              // sheets missing: old single picture
         ctx.drawImage(IMG.player, player.x, player.y, player.w, player.h);
