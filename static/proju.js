@@ -68,7 +68,7 @@ const potion_shield = 40;
 const cupcake_heal = 30;
 const max_shield = 50;
 const chest_chance = 1 / 3;
-const extra_chance = 1 / 6;
+const extra_chance = 1 / 4;
 
 //levels
 const LEVELS = {
@@ -146,7 +146,7 @@ function useSlot(name) {
     if (name === "potion") {
         if (p.shield >= max_shield) { say("Your shield is already full."); return; }
         gameState.inventory.splice(gameState.inventory.indexOf("potion"), 1);
-        p.shield = Math.min(p.max_shield, p.shield + potion_shield);
+        p.shield = Math.min(max_shield, p.shield + potion_shield);
         say("Potion: +" + potion_shield + " shield");
     }
     if (name === "cupcake") {
@@ -219,7 +219,7 @@ const keys = {};
 
 
 const player = {
-    x: 40, y: 330, w: 90, h: 160, speed: PLAYER_SPEED,
+    x: 40, y: 330, w: 90, h: 160, speed: playerSpeed,
     facing: 1,           
     moving: false,        
     state: "idle",        
@@ -272,7 +272,7 @@ function isArmed() {
     return !!gameState && gameState.swordEquipped && countOf("sword") > 0;
 }
 function attackBox() {
-    const reach = isArmed() ? SWORD_REACH : FIST_REACH;
+    const reach = isArmed() ? sword_reach : fist_reach;
     return player.facing > 0
         ? { x: player.x, y: player.y, w: player.w + reach, h: player.h }
         : { x: player.x - reach, y: player.y, w: player.w + reach, h: player.h };
@@ -424,19 +424,12 @@ function updateBoss() {
 }
 
 function attack() {
-    if (!boss || attackCooldown > 0) return;
-    attackCooldown = 20;
-    attackFlash = 8;
-    if (overlap(attackBox(), bossBox())) {
-        const armed = gameState.swordEquipped && countOf("sword") > 0;
-        boss.hp -= armed ? sword_damage : Fist_damage;
-        if (boss.hp <= 0) {
-            boss = null;
-            gameState.bossBeaten = true;
-            say("Boss defeated! Press E to continue!.");
-            saveGame();
-        }
-    }
+    if (player.state === "attack" || attackCooldown > 0) return;
+    player.state = "attack";
+    player.attackStart = performance.now();
+    player.hitDone = false;
+    attackCooldown = 10;
+    if (boss) player.facing = (boss.x + boss.w / 2) < (player.x + player.w / 2) ? -1 : 1;
 }
 
 function updatePlayerAttack() {
@@ -543,7 +536,7 @@ function drawPlayer() {
     
     
     const anim = player.state === "attack" ? "attack" : (player.moving ? "walk" : "idle");
-    const info = anim === "attack" ? P_ATTACK : (anim === "walk" ? P_WALK : P_IDLE);
+    const info = anim === "attack" ? p_attack : (anim === "walk" ? p_walk : p_idle);
     const sheet = IMG["player_" + anim + (isArmed() ? "_sword" : "")];
 
     if (imgReady(sheet)) {
@@ -552,14 +545,14 @@ function drawPlayer() {
             ? Math.min(Math.floor((now - player.attackStart) / 1000 * info.fps), info.frames - 1)
             : Math.floor(now / 1000 * info.fps) % info.frames;
 
-        const s = player.h / PLAYER_SPRITE_H;                       // scale so she is player.h tall
+        const s = player.h / player_sprite;                      
         ctx.save();
-        ctx.translate(player.x + player.w / 2, player.y + player.h); // her feet
-        if (player.facing < 0) ctx.scale(-1, 1);                    // the sheets look right, so flip them
-        ctx.drawImage(sheet, f * PLAYER_FRAME_W, 0, PLAYER_FRAME_W, PLAYER_FRAME_H,
-                      -PLAYER_FEET_X * s, -PLAYER_FEET_Y * s, PLAYER_FRAME_W * s, PLAYER_FRAME_H * s);
+        ctx.translate(player.x + player.w / 2, player.y + player.h); 
+        if (player.facing < 0) ctx.scale(-1, 1);                  
+        ctx.drawImage(sheet, f * player_frame_w, 0, player_frame_w, player_frame_h,
+                      -player_feet_x * s, -player_feet_y * s, player_frame_w * s, player_frame_h * s);
         ctx.restore();
-    } else if (imgReady(IMG.player)) {                              // sheets missing: old single picture
+    } else if (imgReady(IMG.player)) {                             
         ctx.drawImage(IMG.player, player.x, player.y, player.w, player.h);
     } else {
         ctx.fillStyle = "royalblue";
@@ -573,20 +566,20 @@ function drawBoss() {
     const sheet = IMG["boss" + gameState.floor + (attacking ? "_attack" : "_idle")];
 
     if (imgReady(sheet)) {
-        const frames = attacking ? ATTACK_FRAMES : IDLE_FRAMES;
-        const fps = attacking ? ATTACK_FPS : IDLE_FPS;
-        let f = Math.floor((now - (attacking ? boss.animStart : 0)) / 1000 * fps);
-        f = attacking ? Math.min(f, frames - 1) : f % frames;
+        const frames = attacking ? attack_frames : idle_frames;
+        const fps = attacking ? attack_fps : idle_fps;
+        let f = Math.floor(((now - (attacking ? boss.animStart || 0 : 0)) / 1000) * fps);
+        f = attacking ? Math.min(Math.max(0, f), frames - 1) : ((f % frames) + frames) % frames;
 
-        const s = boss.h / BOSS_SPRITE;                      // scale so the boss is boss.h tall
+        const s = boss.h / boss_sprite;                     
         ctx.save();
-        ctx.translate(boss.x + boss.w / 2, boss.y + boss.h); // the boss's feet
-        if (boss.facing > 0) ctx.scale(-1, 1);               // the sheets look left, so flip them
-        ctx.drawImage(sheet, f * BOSS_FRAME, 0, BOSS_FRAME, BOSS_FRAME,
-                      -BOSS_FEET_X * s, -BOSS_FEET_Y * s, BOSS_FRAME * s, BOSS_FRAME * s);
+        ctx.translate(boss.x + boss.w / 2, boss.y + boss.h); 
+        if (boss.facing > 0) ctx.scale(-1, 1);              
+        ctx.drawImage(sheet, f * boss_frame, 0, boss_frame, boss_frame,
+                      -boss_feet_x * s, -boss_feet_y * s, boss_frame * s, boss_frame * s);
         ctx.restore();
     } else {
-        const still = IMG["boss" + gameState.floor];         // old single picture, if the sheets are missing
+        const still = IMG["boss" + gameState.floor];         
         if (imgReady(still)) {
             ctx.drawImage(still, boss.x, boss.y, boss.w, boss.h);
         } else {
@@ -814,6 +807,7 @@ function showGame(data, fresh) {
     pendingItem = null;
     inChestRoom = false;
     inBossRoom = false;
+    inExtraRoom = false;
     hitCooldown = 0;
     attackCooldown = 0;
     toastTimer = 0;
