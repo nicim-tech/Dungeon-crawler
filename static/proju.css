@@ -36,7 +36,9 @@ html, body {
     background-position: center;
     background-repeat: no-repeat;
     isolation: isolate;
+    position: relative;
 }
+
 
 #chest-room {
     position: fixed;
@@ -257,10 +259,6 @@ html, body {
   justify-content: center;
   font-size: 2rem;
   color: white;
-}
-#game-screen{
-  background-size: cover;
-  position: relative;
 }
 
 #new-room {
