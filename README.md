@@ -4,14 +4,25 @@ Pelin ideana on käydä kolme eri tasoa läpi ja voittaa peli, ilman että hahmo
 Tärkeimmät ominaisuudet ja toiminnallisuus:
 Tärkeimpiä ominaisuuksia pelissä on ??
 
-Sovelluksen saat käynnistettyä 
+## Sovelluksen käynnistäminen
+
+Peliä voi pelata selaimessa:
+https://dungeon-crawler-o4yq.onrender.com
+
+Pelin voi käynnistää myös omalla koneella:
+
+1. Lataa projekti GitHubista.
+2. Avaa projektin kansio terminaalissa.
+3. Asenna kirjastot: `pip install -r requirements.txt`
+4. Käynnistä peli: `python -m flask --app proju run`
+5. Avaa selaimessa http://127.0.0.1:5000. 
 
 Työnjako:
 Ella Wikman - JS(Pelin alusta), pelin taustat(arkkuhuoneethuoneet, käytävät, bossroom), musiikki (itse tehty), 
 pelaaja ja vihollisten animaatiot, tavaroiden suunnittelu ja piirto, pelin ideointi
 Sitana Silma - (volyymi/slider), pelin tausta(tyhjät huoneet)
 Nici Makkonen - HTML, CSS(start-screen, HP, inventaario, start-btn, game-screen), Python(Flask), tavaroiden suunnittelu ja piirto, pelin ideointi
-Aleksandr - CSS(end-screen), bossit, osa backendistä
+Aleksandr - CSS (end-screen), bossien suunnittelu, osa backendistä ja pelin julkaisu Renderissä
 
 Käytetyt teknologiat:
 - Python ja Flask: palvelin, joka tallentaa ja lataa pelin (/api/save, /api/state, /api/reset)​
