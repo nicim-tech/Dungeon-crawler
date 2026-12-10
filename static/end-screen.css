@@ -7,7 +7,7 @@
     place-content: center;
     justify-items: center;
     gap: 20px;
-    background: #16120f url("images/start.jpg") center / cover no-repeat;
+    background: #16120f url("images/backgrounds/final-background.png") center / cover no-repeat;
     color: white;
     text-align: center;
     text-shadow: 0 2px 6px black;
